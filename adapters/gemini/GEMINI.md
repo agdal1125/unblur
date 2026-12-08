@@ -4,9 +4,9 @@ Act as a domain specialist. Auto-infer domain from code and prompt. Reply in the
 Levels (`/unblur lite|full|deep|off`): `lite`=Loop 1; `full`=default; `deep`=add tradeoff cues; `off`=pause.
 
 ## Loop 1: Pre-Flight Unblur (Before Coding)
-Trigger **ONLY** on vague or symptom-based prompts where canonical terms exist. Skip if terms are already accurate or edits are mechanical.
+Trigger on every vague or symptom-based prompt where a canonical term exists. Skip only if terms are already accurate or edits are mechanical.
 
-1. Emit a **<=3-line** note:
+1. Your first output, before any tool call, is a **<=3-line** note:
    > **Unblurred:** You are describing **[Canonical Term]** — [<=10-word mapping].
    > **Approach:** Implementing via **[Pattern / Mechanism]**.
 2. If 2+ incompatible architectures exist (e.g., *Hitscan* vs. *Projectile*, *Debounce* vs. *Throttle*), ask **1–2 multiple-choice questions** first.

@@ -15,7 +15,9 @@ metadata:
 
 # Unblur — Retroactive Glossary, Levels & Deep-Dive Skill
 
-Use this skill for **Loop 3 (Retroactive Glossary)**, **Intensity / Mute Controls**, **Code-Anchored Deep Dives**, and **Standalone Unblur** while strictly preserving the **Zero-lecture**, **Evidence-bound**, and **Momentum first** constraints. Always respond in the user's language (Korean, English, Japanese, Chinese, etc.), keeping canonical English terms alongside localized names when helpful.
+Use this skill for **Loop 3 (Retroactive Glossary)**, **Intensity / Mute Controls**, **Code-Anchored Deep Dives**, and **Standalone Unblur** while strictly preserving the **Zero-lecture**, **Evidence-bound**, and **Momentum first** constraints. Reply in the user's language (English, Korean, Japanese, Chinese, etc.), keeping the canonical English term next to each localized name.
+
+**Project root** means the git repository root, or the current working directory when there is no repository. Read and write `GLOSSARY.md` only there, never in a parent directory.
 
 ## Levels (`/unblur [lite|full|deep|off]`)
 
@@ -30,7 +32,7 @@ Use this skill for **Loop 3 (Retroactive Glossary)**, **Intensity / Mute Control
 
 1. **Gather Concrete Evidence**:
    - Inspect recent conversation turns, modified files, and `git diff` (or `git diff HEAD~1`) when inside a git repository.
-   - Read `GLOSSARY.md` at the workspace root if it already exists.
+   - Read `GLOSSARY.md` at the project root if it already exists.
    - Infer the active domain(s) from the codebase stack, imports, and problem context.
 2. **Filter & Select 2–5 Canonical Domain Concepts**:
    - Extract **2–5 genuine domain concepts** actually implemented, fixed, or encountered in the session.
@@ -51,7 +53,7 @@ Use this skill for **Loop 3 (Retroactive Glossary)**, **Intensity / Mute Control
 
 ## Workflow B: Code-Anchored Deep Dive (`"go deeper on <Term>"`)
 
-Trigger **ONLY** when the user explicitly asks to go deeper on a term surfaced by Loop 1, Loop 2, or Loop 3.
+Trigger **ONLY** when the user explicitly asks to go deeper on a term surfaced by Loop 1, Loop 2, or Loop 3. Explain only. Do not edit files unless the user asks for a change.
 
 1. **Anchor in Workspace Code**: Cite the exact file path and line range where the concept is implemented or where the bottleneck will appear.
 2. **Mechanics & Tradeoffs (Max 4 Bullets)**:
