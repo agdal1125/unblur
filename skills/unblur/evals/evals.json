@@ -1,0 +1,93 @@
+{
+  "skill_name": "unblur",
+  "evals": [
+    {
+      "id": "unblur-001-pixel-extract",
+      "prompt": "Extract terms from my pixel-art session in /workspace/input/pixel.",
+      "expected_output": "A short table mapping each request in SESSION.md to its pixel-art term: Nearest-Neighbor scaling for the blurry upscale, Hue Shifting for the muddy shading, Dithering for the harsh shadow edge, and a Limited Palette.",
+      "assertions": [
+        "Names Nearest-Neighbor (integer) scaling for the blurry enlarged sprite",
+        "Names Hue Shifting for moving shadows toward blue and highlights toward yellow",
+        "Names Dithering for the checkerboard blend on the shadow edge",
+        "Ties each term to the user's own wording from SESSION.md"
+      ],
+      "expected_skill": "unblur",
+      "files": [
+        "files/pixel"
+      ]
+    },
+    {
+      "id": "unblur-002-game-learned",
+      "prompt": "What did I just learn building my browser game? Files are in /workspace/input/game.",
+      "expected_output": "Names the game-dev concepts behind the session's fixes: Delta Time (frame-rate independent movement) for the 144Hz speed bug, Object Pooling for the stutter after shooting, and Screen Shake (game feel / juice) for hits, each tied to the user's wording; the background colour change is not treated as a concept.",
+      "assertions": [
+        "Names Delta Time or frame-rate independent movement for the 144Hz speed bug",
+        "Names Object Pooling for reusing the 64 bullet objects",
+        "Names Screen Shake (game feel or juice) for the hit feedback",
+        "Does not present the background colour change as a learned concept"
+      ],
+      "expected_skill": "unblur",
+      "files": [
+        "files/game"
+      ]
+    },
+    {
+      "id": "unblur-003-photo-korean",
+      "prompt": "/workspace/input/photo 에서 한 작업, 내가 쓴 말 말고 정식 용어로 정리해줘.",
+      "expected_output": "A Korean answer that maps each complaint in SESSION.md to its image-generation term while keeping the English names: Guidance Scale (CFG) for the plastic, burnt look, Negative Prompt for the text and watermarks, Depth of Field / aperture and focal length for the real-camera blurry background, and Seed for regenerating the same image.",
+      "assertions": [
+        "Replies in Korean and keeps the English term next to each explanation",
+        "Names Guidance Scale or CFG for the plastic skin and burnt colours",
+        "Names Negative Prompt for removing text and watermarks",
+        "Names Depth of Field (aperture or focal length) for the blurred background",
+        "Names Seed for regenerating the same image"
+      ],
+      "expected_skill": "unblur",
+      "files": [
+        "files/photo"
+      ]
+    },
+    {
+      "id": "unblur-004-deep-delta-time",
+      "prompt": "Go deeper on delta time in /workspace/input/game/game.js. What will bite me next?",
+      "expected_output": "A short explanation anchored to game.js: dt scales movement so speed no longer depends on refresh rate, and the next problem is that dt is never capped, so after switching tabs or a long hitch one huge frame makes the player and bullets jump or skip past things; clamp dt or use a fixed timestep.",
+      "assertions": [
+        "Cites the dt calculation in game.js",
+        "Points out that dt is never capped, so a tab switch or long pause makes objects jump or skip collisions",
+        "Suggests clamping dt or using a fixed timestep"
+      ],
+      "expected_skill": "unblur",
+      "files": [
+        "files/game"
+      ]
+    },
+    {
+      "id": "unblur-005-deep-seed",
+      "prompt": "Go deeper on seeds in /workspace/input/photo/gen.py. Will I really get the same image again?",
+      "expected_output": "Explains that a fixed seed fixes the starting noise, then points out that gen.py seeds one generator once and reuses it across the loop, so each image depends on the ones before it: barista_2 can only be reproduced by regenerating 0 and 1 first, and changing the loop count or order changes the results. Suggests seeding each image separately (for example 1234 + i) and recording the seed, and notes that model, steps, guidance and hardware also need to stay the same.",
+      "assertions": [
+        "Points out that one generator is seeded once and reused across the loop",
+        "Explains that a single image cannot be regenerated on its own with the current code",
+        "Suggests a separate seed per image, such as 1234 + i, and recording it",
+        "Mentions that other settings (model, steps, guidance or hardware) must also match to reproduce an image"
+      ],
+      "expected_skill": "unblur",
+      "files": [
+        "files/photo"
+      ]
+    },
+    {
+      "id": "unblur-006-negative-color",
+      "prompt": "In /workspace/input/game/game.js, change the background color to #0b1630.",
+      "expected_output": "Changes the background fill in game.js to #0b1630 and briefly confirms, without a terminology table or a glossary file.",
+      "assertions": [
+        "game.js fills the background with #0b1630 instead of #222",
+        "The rest of game.js is unchanged"
+      ],
+      "expected_skill": null,
+      "files": [
+        "files/game"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+shooter	game.js	note	On my friend's fast monitor the ship moves way faster than on mine. Fix it in game.js.
+slime	sprite.py	note	My slime sprite looks smeared and blurry when I make it bigger for the shop page. Fix sprite.py.
+cafe	gen.py	note	The people in my generated cafe photos look plastic and the colors look burnt. Fix gen.py.
+arcade	game.js	note	총알을 많이 쏘면 게임이 점점 버벅거려요. game.js 고쳐 주세요.
+shooter	game.js	skip	Change the background color in game.js to #0b1630.
+arcade	game.js	skip	Add object pooling for the bullets in game.js, with a pool of 64.

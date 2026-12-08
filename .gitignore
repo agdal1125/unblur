@@ -2,3 +2,6 @@
 Thumbs.db
 *.log
 node_modules/
+evals/always-on/out/
+skills/unblur/evals/results/
+reports/
