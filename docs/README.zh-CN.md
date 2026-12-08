@@ -76,37 +76,38 @@
 
 ## 30 秒快速安装
 
-按你顺手的 AI 工具选一行命令即可（把 `<owner>/unblur` 换成实际的 GitHub 地址或本地文件夹路径）。
+按你顺手的 AI 工具选一行命令即可。Windsurf、Cline、GitHub Copilot 等完整适配说明请见 [**INSTALL.md**](../INSTALL.md) 和 [**工具适配矩阵**](./agent-portability.md)。
 
 ### Google Antigravity（`agy` CLI / IDE / App）
-一条命令同时开启常驻提示和 `/glossary` 生词本：
+一条命令同时开启常驻提示以及 `/glossary`、`/unblur-quiz`、`/unblur-help`：
 ```bash
-agy plugin install https://github.com/<owner>/unblur
+agy plugin install https://github.com/agdal1125/unblur
 ```
 > **团队共用：** 把整个目录放进项目里的 `.agents/plugins/unblur/` 并提交，团队成员打开即用。
 
 ### Claude Code
-1. 安装插件（注册 `unblur` 和 `/unblur:glossary` 技能）：
-   ```bash
-   claude plugin install https://github.com/<owner>/unblur
-   ```
-2. *（推荐：让日常对话也自动触发提示）* 把 [`adapters/claude/CLAUDE.snippet.md`](../adapters/claude/CLAUDE.snippet.md) 追加到 `~/.claude/CLAUDE.md` 或项目的 `CLAUDE.md`。
+直接从内置 Marketplace 安装，`SessionStart` 钩子会自动加载常驻规则，无需手动改 `CLAUDE.md`：
+```text
+/plugin marketplace add agdal1125/unblur
+/plugin install unblur@unblur
+```
+*（如在不使用插件钩子的环境中，可将 [`adapters/claude/CLAUDE.snippet.md`](../adapters/claude/CLAUDE.snippet.md) 追加到 `CLAUDE.md`。）*
 
 ### Gemini CLI
 1. 作为扩展安装，会自动加载 `adapters/gemini/GEMINI.md`：
    ```bash
-   gemini extensions install https://github.com/<owner>/unblur
+   gemini extensions install https://github.com/agdal1125/unblur
    ```
 2. *（可选：`/glossary` 快捷指令）* 把 [`adapters/gemini/commands/glossary.toml`](../adapters/gemini/commands/glossary.toml) 复制到 `~/.gemini/commands/glossary.toml`。
 
 ### Cursor
 1. 把 [`adapters/cursor/unblur.mdc`](../adapters/cursor/unblur.mdc) 复制到 `.cursor/rules/unblur.mdc`（已默认开启 `alwaysApply: true`）。
-2. 把 `skills/unblur/` 和 `skills/glossary/` 放进 `.agents/skills/` 即可解锁 `/glossary` 和代码级深挖。
+2. 把 `skills/` 下的目录放进 `.agents/skills/` 即可解锁 `/glossary`、`/unblur-quiz` 和 `/unblur-help`。
 
 ### 通用 Agent Skills（`npx skills`）
 支持所有兼容 [Agent Skills](https://agentskills.io) 的开发工具：
 ```bash
-npx skills add <owner>/unblur
+npx skills add agdal1125/unblur
 ```
 *（如果想让日常对话也自动点拨术语，可以把 [`rules/AGENTS.md`](../rules/AGENTS.md) 复制到工作区的 `AGENTS.md`。）*
 
@@ -137,12 +138,15 @@ npx skills add <owner>/unblur
 
 > **绝不乱改项目文件：** 平时写代码时，只要根目录有 `GLOSSARY.md`，AI 只会顺手看一眼，**跳过你已经掌握的词不重复解释**，但绝不会擅自新建或修改任何文件——只有你亲自输入 `/glossary` 才会写入。
 
-### 3. 遇到好奇的词再深挖（`"深入讲讲"`）
+### 3. 遇到好奇的词再深挖（`"深入讲讲"`）& 调节强度与测验
 默认严格遵守**“每个概念最多两句话”**，绝不长篇大论说教。真的对某个词感兴趣时，再问一句：
 ```text
 深入讲讲 Jump Buffering（go deeper on Jump Buffering）
 ```
 它会直接指着你项目里的具体代码行，把为什么会出问题、核心逻辑、替代方案以及该搜什么关键词讲得清清楚楚。
+
+- **随时调节提示强度或静音：** `/unblur lite`（只做动手前点名） · `/unblur full`（默认） · `/unblur deep`（顺带附一句方案权衡） · `/unblur off`（本次会话暂停）
+- **自测复习与命令速查：** `/unblur-quiz`（基于你的 `GLOSSARY.md` 出 3 道代码题） · `/unblur-help`（命令速查表与已解锁词数）
 
 ---
 
@@ -156,8 +160,10 @@ npx skills add <owner>/unblur
     平时静静待命，只有听到模糊描述时才用 2–3 行点出真名。
 
 第二层 · 复盘时才翻开的生词本（平时零开销）
-├── skills/unblur/SKILL.md     → 整理表格、维护 GLOSSARY.md、结合代码的深度拆解
-└── skills/glossary/SKILL.md   → /glossary 专用指令
+├── skills/unblur/SKILL.md       → 整理表格、强度切换(/unblur)、结合代码的深度拆解
+├── skills/glossary/SKILL.md     → /glossary 专用指令
+├── skills/unblur-quiz/SKILL.md  → /unblur-quiz 基于项目代码的 3 题速测
+└── skills/unblur-help/SKILL.md  → /unblur-help 命令速查与词库状态
 ```
 
 ---

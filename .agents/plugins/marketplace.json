@@ -1,0 +1,21 @@
+{
+  "name": "unblur",
+  "interface": {
+    "displayName": "Unblur"
+  },
+  "plugins": [
+    {
+      "name": "unblur",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/agdal1125/unblur.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

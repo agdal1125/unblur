@@ -3,17 +3,28 @@ name: unblur
 description: >-
   Turns vague, symptom-based prompts into sharp domain fluency. Extracts canonical domain vocabulary
   from recent code changes and conversation history into a Symptom-to-Term table and persistent
-  GLOSSARY.md ledger, or delivers code-anchored deep dives into specific concepts. Use when the user
-  invokes /glossary, says "extract terms", asks "what did I just learn?", asks to "go deeper" on an
-  unblurred term or radar bottleneck, or wants to audit or configure their domain glossary.
+  GLOSSARY.md ledger, switches intensity levels (/unblur lite|full|deep|off), or delivers
+  code-anchored deep dives into specific concepts. Use when the user invokes /unblur, /glossary,
+  says "extract terms", asks "what did I just learn?", or asks to "go deeper" on an unblurred term
+  or radar bottleneck.
+argument-hint: "[lite|full|deep|off]"
 license: MIT
 metadata:
   version: "1.0.0"
 ---
 
-# Unblur — Retroactive Glossary & Deep-Dive Skill
+# Unblur — Retroactive Glossary, Levels & Deep-Dive Skill
 
-Use this skill for **Loop 3 (Retroactive Glossary)**, **Code-Anchored Deep Dives**, and **Standalone Unblur** while preserving the Zero-Lecture, Evidence-Bound, and Momentum-First constraints. Always respond in the user's language (English, Korean, Japanese, Chinese, etc.), preserving canonical English terms alongside localized names when helpful.
+Use this skill for **Loop 3 (Retroactive Glossary)**, **Intensity / Mute Controls**, **Code-Anchored Deep Dives**, and **Standalone Unblur** while strictly preserving the **Zero-lecture**, **Evidence-bound**, and **Momentum first** constraints. Always respond in the user's language (Korean, English, Japanese, Chinese, etc.), keeping canonical English terms alongside localized names when helpful.
+
+## Levels (`/unblur [lite|full|deep|off]`)
+
+| Level | Behavior |
+| :--- | :--- |
+| **`lite`** | Loop 1 only: emit the `<=3-line` Unblurred nametag on vague prompts; suppress Loop 2 Radar. |
+| **`full`** *(default)* | Loop 1 Pre-Flight Unblur + Loop 2 Next-Bottleneck Radar on non-trivial changes. |
+| **`deep`** | `full` plus a 1-sentence inline tradeoff/alternative cue when naming patterns (still max 2 sentences per concept). |
+| **`off`** | Pause Unblur for the rest of this session without uninstalling. |
 
 ## Workflow A: Loop 3 — Retroactive Glossary (`/glossary`, `extract terms`, `"what did I just learn?"`)
 

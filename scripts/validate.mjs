@@ -28,7 +28,7 @@ function warn(label, detail) {
 }
 
 function normalize(text) {
-  return text.replace(/\r\n/g, "\n").trim();
+  return text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").trim();
 }
 
 function stripFrontmatter(markdown) {
@@ -59,6 +59,12 @@ function parseSimpleYamlKeys(fm) {
   return keys;
 }
 
+function extractSkillMetadataVersion(fm) {
+  if (!fm) return null;
+  const m = fm.match(/(?:^|\n)metadata:\s*(?:\n[ \t]+[^\n]+)*?\n[ \t]+version:\s*"?([^"\s]+)"?/);
+  return m ? m[1] : null;
+}
+
 function readJson(relPath) {
   const fullPath = resolve(ROOT, relPath);
   if (!existsSync(fullPath)) {
@@ -66,7 +72,7 @@ function readJson(relPath) {
     return null;
   }
   try {
-    return JSON.parse(readFileSync(fullPath, "utf8"));
+    return JSON.parse(readFileSync(fullPath, "utf8").replace(/^\uFEFF/, ""));
   } catch (err) {
     fail(relPath, `Invalid JSON: ${err.message}`);
     return null;
@@ -75,11 +81,20 @@ function readJson(relPath) {
 
 console.log("\nValidating unblur multi-agent package...\n");
 
-// 1. Validate manifests
+// 1. Validate manifests & marketplaces
+const pkgJson = readJson("package.json");
+if (pkgJson) {
+  const missing = ["name", "version", "description", "scripts"].filter((k) => !pkgJson[k]);
+  if (missing.length > 0) {
+    fail("package.json", `Missing required fields: ${missing.join(", ")}`);
+  } else {
+    pass("package.json", `name=${pkgJson.name} v${pkgJson.version}`);
+  }
+}
+
 const agyManifest = readJson("plugin.json");
 if (agyManifest) {
-  const reqFields = ["name", "version", "description"];
-  const missing = reqFields.filter((k) => !agyManifest[k]);
+  const missing = ["name", "version", "description"].filter((k) => !agyManifest[k]);
   if (missing.length > 0) {
     fail("plugin.json", `Missing required fields: ${missing.join(", ")}`);
   } else if (agyManifest.logo && !existsSync(resolve(ROOT, agyManifest.logo))) {
@@ -91,19 +106,44 @@ if (agyManifest) {
 
 const claudeManifest = readJson(".claude-plugin/plugin.json");
 if (claudeManifest) {
-  const reqFields = ["name", "version", "description"];
-  const missing = reqFields.filter((k) => !claudeManifest[k]);
+  const missing = ["name", "version", "description"].filter((k) => !claudeManifest[k]);
   if (missing.length > 0) {
     fail(".claude-plugin/plugin.json", `Missing required fields: ${missing.join(", ")}`);
+  } else if (claudeManifest.hooks) {
+    const hookConfig = readJson(claudeManifest.hooks);
+    if (!hookConfig?.hooks?.SessionStart?.length) {
+      fail(".claude-plugin/plugin.json", `Referenced hooks file invalid or missing SessionStart: ${claudeManifest.hooks}`);
+    } else {
+      pass(".claude-plugin/plugin.json", `name=${claudeManifest.name} v${claudeManifest.version} + SessionStart hook`);
+    }
   } else {
     pass(".claude-plugin/plugin.json", `name=${claudeManifest.name} v${claudeManifest.version}`);
   }
 }
 
+const claudeMarketplace = readJson(".claude-plugin/marketplace.json");
+if (claudeMarketplace) {
+  const hasPlugin = Array.isArray(claudeMarketplace.plugins) && claudeMarketplace.plugins.some((p) => p.name === "unblur");
+  if (!claudeMarketplace.name || !hasPlugin) {
+    fail(".claude-plugin/marketplace.json", "Missing name or unblur plugin entry");
+  } else {
+    pass(".claude-plugin/marketplace.json", `marketplace=${claudeMarketplace.name}`);
+  }
+}
+
+const agentsMarketplace = readJson(".agents/plugins/marketplace.json");
+if (agentsMarketplace) {
+  const hasPlugin = Array.isArray(agentsMarketplace.plugins) && agentsMarketplace.plugins.some((p) => p.name === "unblur");
+  if (!agentsMarketplace.name || !hasPlugin) {
+    fail(".agents/plugins/marketplace.json", "Missing name or unblur plugin entry");
+  } else {
+    pass(".agents/plugins/marketplace.json", `marketplace=${agentsMarketplace.name}`);
+  }
+}
+
 const geminiManifest = readJson("gemini-extension.json");
 if (geminiManifest) {
-  const reqFields = ["name", "version", "description", "contextFileName"];
-  const missing = reqFields.filter((k) => !geminiManifest[k]);
+  const missing = ["name", "version", "description", "contextFileName"].filter((k) => !geminiManifest[k]);
   if (missing.length > 0) {
     fail("gemini-extension.json", `Missing required fields: ${missing.join(", ")}`);
   } else if (!existsSync(resolve(ROOT, geminiManifest.contextFileName))) {
@@ -113,13 +153,62 @@ if (geminiManifest) {
   }
 }
 
-// 2. Token Budget & Rule Parity Gate
+// 2. Version Consistency Gate (manifests + package.json + all skill metadata.version + git release tag)
+const PINNED_SEMVER = /^\d+\.\d+\.\d+$/;
+const skillNames = ["unblur", "glossary", "unblur-quiz", "unblur-help"];
+const skillPaths = skillNames.map((n) => resolve(ROOT, `skills/${n}/SKILL.md`));
+
+const versionEntries = [
+  ["package.json", pkgJson?.version],
+  ["plugin.json", agyManifest?.version],
+  [".claude-plugin/plugin.json", claudeManifest?.version],
+  ["gemini-extension.json", geminiManifest?.version],
+];
+
+for (const skillPath of skillPaths) {
+  const relSkill = relative(ROOT, skillPath);
+  if (existsSync(skillPath)) {
+    const { frontmatter } = stripFrontmatter(readFileSync(skillPath, "utf8"));
+    versionEntries.push([relSkill, extractSkillMetadataVersion(frontmatter)]);
+  } else {
+    versionEntries.push([relSkill, null]);
+  }
+}
+
+const invalidVersions = versionEntries.filter(([, v]) => typeof v !== "string" || !PINNED_SEMVER.test(v));
+const distinctVersions = [...new Set(versionEntries.map(([, v]) => v))];
+
+if (invalidVersions.length > 0) {
+  fail(
+    "Version Consistency",
+    `Invalid or missing X.Y.Z semver in: ${invalidVersions.map(([f, v]) => `${f}=${JSON.stringify(v)}`).join(", ")}`
+  );
+} else if (distinctVersions.length !== 1) {
+  fail(
+    "Version Consistency",
+    `Mismatched versions: ${versionEntries.map(([f, v]) => `${f}=${v}`).join(", ")}`
+  );
+} else if (process.env.GITHUB_REF_TYPE === "tag") {
+  const tag = process.env.GITHUB_REF_NAME || "";
+  const tagVer = tag.replace(/^v/, "");
+  if (PINNED_SEMVER.test(tagVer) && tagVer !== distinctVersions[0]) {
+    fail("Version Consistency", `Release tag ${tag} does not match pinned version ${distinctVersions[0]}`);
+  } else {
+    pass("Version Consistency", `All ${versionEntries.length} files pinned at ${distinctVersions[0]} (tag ${tag})`);
+  }
+} else {
+  pass("Version Consistency", `All ${versionEntries.length} files pinned at ${distinctVersions[0]}`);
+}
+
+// 3. Tier 1 Token Budget & 6-Adapter Rule Parity Gate
+let canonicalRuleBody = "";
 const canonicalRulePath = resolve(ROOT, "rules/AGENTS.md");
 if (!existsSync(canonicalRulePath)) {
   fail("rules/AGENTS.md", "Canonical Tier 1 rule is missing");
 } else {
   const rawRule = readFileSync(canonicalRulePath, "utf8");
   const { body: canonicalBody } = stripFrontmatter(rawRule);
+  canonicalRuleBody = canonicalBody;
   const bytes = Buffer.byteLength(canonicalBody, "utf8");
   const words = canonicalBody.split(/\s+/).filter(Boolean).length;
   const estTokensChar = Math.ceil(canonicalBody.length / 4);
@@ -139,6 +228,9 @@ if (!existsSync(canonicalRulePath)) {
     "adapters/gemini/GEMINI.md",
     "adapters/cursor/unblur.mdc",
     "adapters/claude/CLAUDE.snippet.md",
+    "adapters/windsurf/unblur.md",
+    "adapters/cline/unblur.md",
+    "adapters/copilot/copilot-instructions.md",
   ];
 
   for (const rel of mirroredAdapters) {
@@ -160,12 +252,67 @@ if (!existsSync(canonicalRulePath)) {
   }
 }
 
-// 3. Agent Skill Spec & Relative Link Integrity Gate (including KO/EN/JA/ZH READMEs)
-const skillPaths = [
-  resolve(ROOT, "skills/unblur/SKILL.md"),
-  resolve(ROOT, "skills/glossary/SKILL.md"),
+// 4. Invariant Canary Gate (Rules + Primary Skill)
+const INVARIANTS = [
+  "GLOSSARY.md",
+  "Zero-lecture",
+  "Evidence-bound",
+  "Momentum first",
+  "lite",
+  "full",
+  "deep",
+  "off",
 ];
+const unblurSkillPath = resolve(ROOT, "skills/unblur/SKILL.md");
+if (existsSync(canonicalRulePath) && existsSync(unblurSkillPath)) {
+  const ruleText = readFileSync(canonicalRulePath, "utf8");
+  const skillText = readFileSync(unblurSkillPath, "utf8");
+  const missingInvariants = [];
+  for (const phrase of INVARIANTS) {
+    if (!ruleText.includes(phrase)) missingInvariants.push(`rules/AGENTS.md missing "${phrase}"`);
+    if (!skillText.includes(phrase)) missingInvariants.push(`skills/unblur/SKILL.md missing "${phrase}"`);
+  }
+  if (missingInvariants.length > 0) {
+    fail("Invariant Canaries", missingInvariants.join("; "));
+  } else {
+    pass("Invariant Canaries", `${INVARIANTS.length} load-bearing invariants present in rule and skill`);
+  }
+}
 
+// 5. Claude Code SessionStart Hook Runtime Check
+const hookScriptPath = resolve(ROOT, "adapters/claude/hooks/unblur-activate.js");
+if (!existsSync(hookScriptPath)) {
+  fail("Claude SessionStart Hook", "adapters/claude/hooks/unblur-activate.js is missing");
+} else {
+  const defaultEnv = { ...process.env };
+  delete defaultEnv.UNBLUR_LEVEL;
+  const runDefault = spawnSync(process.execPath, [hookScriptPath], { encoding: "utf8", env: defaultEnv });
+  const runOff = spawnSync(process.execPath, [hookScriptPath], {
+    encoding: "utf8",
+    env: { ...process.env, UNBLUR_LEVEL: "off" },
+  });
+
+  if (runDefault.status !== 0) {
+    fail("Claude SessionStart Hook", `Exited ${runDefault.status}: ${runDefault.stderr}`);
+  } else {
+    let payload = null;
+    try {
+      payload = JSON.parse(runDefault.stdout || "{}");
+    } catch (err) {
+      fail("Claude SessionStart Hook", `Invalid JSON stdout: ${err.message}`);
+    }
+    const ctx = payload?.hookSpecificOutput?.additionalContext || "";
+    if (payload?.hookSpecificOutput?.hookEventName !== "SessionStart" || !ctx.includes(canonicalRuleBody)) {
+      fail("Claude SessionStart Hook", "Output JSON missing SessionStart event or canonical rule body");
+    } else if (runOff.status !== 0 || (runOff.stdout || "").trim() !== "") {
+      fail("Claude SessionStart Hook", "UNBLUR_LEVEL=off did not silence stdout cleanly");
+    } else {
+      pass("Claude SessionStart Hook", "Valid SessionStart JSON + UNBLUR_LEVEL=off silence verified");
+    }
+  }
+}
+
+// 6. Agent Skill Spec & Relative Link Integrity Gate (Skills + Docs + KO/EN/JA/ZH READMEs)
 for (const skillPath of skillPaths) {
   const relSkill = relative(ROOT, skillPath);
   if (!existsSync(skillPath)) {
@@ -189,9 +336,11 @@ const markdownFilesToCheck = [
   ...skillPaths,
   resolve(ROOT, "skills/unblur/references/glossary-ledger-spec.md"),
   resolve(ROOT, "README.md"),
+  resolve(ROOT, "INSTALL.md"),
   resolve(ROOT, "docs/README.en.md"),
   resolve(ROOT, "docs/README.ja.md"),
   resolve(ROOT, "docs/README.zh-CN.md"),
+  resolve(ROOT, "docs/agent-portability.md"),
 ];
 
 let totalLinks = 0;
@@ -218,10 +367,29 @@ for (const mdFile of markdownFilesToCheck) {
   }
 }
 if (brokenLinks === 0) {
-  pass("Relative Links (Skills + KO/EN/JA/ZH READMEs)", `${totalLinks} link(s) verified`);
+  pass("Relative Links (Skills + Docs + KO/EN/JA/ZH READMEs)", `${totalLinks} link(s) verified`);
 }
 
-// 4. Gemini CLI custom command template exists
+// 7. Zero `<owner>` Placeholders Gate
+const docFilesForOwnerCheck = [
+  "README.md",
+  "INSTALL.md",
+  "docs/README.en.md",
+  "docs/README.ja.md",
+  "docs/README.zh-CN.md",
+  "docs/agent-portability.md",
+];
+const ownerHits = docFilesForOwnerCheck.filter((rel) => {
+  const abs = resolve(ROOT, rel);
+  return existsSync(abs) && readFileSync(abs, "utf8").includes("<owner>");
+});
+if (ownerHits.length > 0) {
+  fail("Repo URL Check", `Found unreplaced <owner> placeholder in: ${ownerHits.join(", ")}`);
+} else {
+  pass("Repo URL Check", "All install docs point to agdal1125/unblur");
+}
+
+// 8. Gemini CLI custom command template exists
 const geminiCmd = "adapters/gemini/commands/glossary.toml";
 const geminiCmdAbs = resolve(ROOT, geminiCmd);
 if (!existsSync(geminiCmdAbs) || readFileSync(geminiCmdAbs, "utf8").trim().length === 0) {
@@ -230,7 +398,7 @@ if (!existsSync(geminiCmdAbs) || readFileSync(geminiCmdAbs, "utf8").trim().lengt
   pass(geminiCmd, "Present and non-empty");
 }
 
-// 5. Antigravity Native Plugin Strict Validation (when `agy` is installed)
+// 9. Antigravity Native Plugin Strict Validation (when `agy` is installed)
 const agyBin = process.platform === "win32" ? "agy.exe" : "agy";
 const agyCheck = spawnSync(agyBin, ["plugin", "validate", ROOT, "--strict", "--json"], {
   encoding: "utf8",
@@ -253,10 +421,10 @@ if (agyCheck.error && agyCheck.error.code === "ENOENT") {
     if (agyCheck.status !== 0 || errFindings.length > 0 || warnFindings.length > 0) {
       const summary = findings.map((f) => `[${f.severity}] ${f.file || ""}: ${f.message}`).join("; ");
       fail("agy plugin validate --strict", summary || `Exited with status ${agyCheck.status}`);
-    } else if ((report.components?.rules ?? 0) < 1 || (report.components?.skills ?? 0) < 2) {
+    } else if ((report.components?.rules ?? 0) < 1 || (report.components?.skills ?? 0) < 4) {
       fail(
         "agy plugin validate --strict",
-        `Expected >=1 rule and >=2 skills, got rules=${report.components?.rules}, skills=${report.components?.skills}`
+        `Expected >=1 rule and >=4 skills, got rules=${report.components?.rules}, skills=${report.components?.skills}`
       );
     } else {
       pass(

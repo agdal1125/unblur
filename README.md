@@ -76,37 +76,38 @@ AI 코딩도 똑같습니다. *"절벽 끝에서 떨어질 때 점프가 자꾸 
 
 ## 30초 설치 가이드
 
-쓰고 있는 AI 도구에 맞춰 아래 명령어만 실행하세요. (`<owner>/unblur`는 실제 GitHub 주소나 로컬 폴더 경로로 바꿔 주세요.)
+쓰고 있는 AI 도구에 맞춰 아래 명령어만 실행하세요. Windsurf·Cline·GitHub Copilot 등 전체 도구별 가이드는 [**INSTALL.md**](./INSTALL.md)와 [**지원 도구 매핑표**](./docs/agent-portability.md)에서 볼 수 있습니다.
 
 ### Google Antigravity (`agy` CLI / IDE / App)
-명령어 한 줄로 상시 가이드와 `/glossary` 단어장 기능이 모두 켜집니다.
+명령어 한 줄로 상시 가이드와 `/glossary`, `/unblur-quiz`, `/unblur-help` 기능이 모두 켜집니다.
 ```bash
-agy plugin install https://github.com/<owner>/unblur
+agy plugin install https://github.com/agdal1125/unblur
 ```
 > **팀원과 함께 쓰기:** 이 폴더를 프로젝트 안 `.agents/plugins/unblur/`에 넣어 두면 팀 전체에 자동 적용됩니다.
 
 ### Claude Code
-1. 플러그인을 설치합니다 (`unblur` 및 `/unblur:glossary` 추가).
-   ```bash
-   claude plugin install https://github.com/<owner>/unblur
-   ```
-2. *(평소 대화에서도 자동 작동하게 하려면)* [`adapters/claude/CLAUDE.snippet.md`](./adapters/claude/CLAUDE.snippet.md) 내용을 `~/.claude/CLAUDE.md` 또는 프로젝트 `CLAUDE.md`에 붙여 넣으세요.
+마켓플레이스에서 설치하면 내장 `SessionStart` 훅이 자동으로 작동해 별도 설정 없이도 평소 대화에서 바로 짚어줍니다:
+```text
+/plugin marketplace add agdal1125/unblur
+/plugin install unblur@unblur
+```
+*(훅을 쓰지 않는 환경이라면 [`adapters/claude/CLAUDE.snippet.md`](./adapters/claude/CLAUDE.snippet.md)를 `CLAUDE.md`에 붙여 넣으세요.)*
 
 ### Gemini CLI
 1. 확장으로 설치하면 `adapters/gemini/GEMINI.md`가 자동으로 적용됩니다.
    ```bash
-   gemini extensions install https://github.com/<owner>/unblur
+   gemini extensions install https://github.com/agdal1125/unblur
    ```
 2. *(선택: `/glossary` 단축 명령)* [`adapters/gemini/commands/glossary.toml`](./adapters/gemini/commands/glossary.toml)을 `~/.gemini/commands/glossary.toml`에 복사하세요.
 
 ### Cursor
 1. [`adapters/cursor/unblur.mdc`](./adapters/cursor/unblur.mdc)를 `.cursor/rules/unblur.mdc`에 복사합니다 (`alwaysApply: true` 적용됨).
-2. `skills/unblur/`와 `skills/glossary/` 폴더를 `.agents/skills/`에 넣으면 `/glossary`와 심화 설명까지 쓸 수 있습니다.
+2. `skills/` 안의 폴더들을 `.agents/skills/`에 넣으면 `/glossary`, `/unblur-quiz`, `/unblur-help`까지 쓸 수 있습니다.
 
 ### 범용 Agent Skills (`npx skills`)
 [Agent Skills](https://agentskills.io)를 지원하는 도구라면 어디서나 설치할 수 있습니다.
 ```bash
-npx skills add <owner>/unblur
+npx skills add agdal1125/unblur
 ```
 *(평소에도 자동으로 용어를 짚어주길 원한다면 [`rules/AGENTS.md`](./rules/AGENTS.md)를 워크스페이스 `AGENTS.md`에 복사해 두세요.)*
 
@@ -137,12 +138,15 @@ npx skills add <owner>/unblur
 
 > **내 프로젝트 파일은 건드리지 않아요:** 평소 작업할 때는 `GLOSSARY.md`가 있으면 슬쩍 읽어보고 *이미 배운 단어는 반복 설명하지 않을 뿐*, 내가 직접 `/glossary`를 부르기 전까지는 어떤 파일도 마음대로 만들지 않습니다.
 
-### 3. 궁금한 단어만 딱 집어 물어보기 (`"더 깊이"`)
+### 3. 궁금한 단어만 딱 집어 물어보기 (`"더 깊이"`) & 강도 조절 / 복습
 평소에는 설명이 2문장을 넘지 않도록 꽉 막아 두었습니다. 정말 궁금한 개념이 보일 때만 이렇게 물어보세요.
 ```text
 Jump Buffering 더 깊이 설명해줘
 ```
 방금 작업한 **내 코드의 몇 번째 줄**을 딱 짚어서 왜 필요한지, 어떤 대안이 있는지, 구글에 뭘 검색하면 좋은지 깔끔하게 정리해 줍니다.
+
+- **설명 깊이 조절 · 잠시 끄기:** `/unblur lite` (작업 전 이름표만) · `/unblur full` (기본) · `/unblur deep` (장단점 한 줄 추가) · `/unblur off` (이번 세션 잠시 끄기)
+- **깜짝 퀴즈 · 치트시트:** `/unblur-quiz` (내 `GLOSSARY.md` 기반 3문제 코드 퀴즈) · `/unblur-help` (명령어 요약 및 현재 저장된 용어 수 확인)
 
 ---
 
@@ -156,8 +160,10 @@ Jump Buffering 더 깊이 설명해줘
     항상 조용히 켜져 있다가, 두루뭉술한 요청이 들어올 때만 2~3줄로 용어를 짚어줍니다.
 
 2층 · 필요할 때만 펼치는 단어장 (평소 토큰 부담 0)
-├── skills/unblur/SKILL.md     → 용어 정리, GLOSSARY.md 기록, 내 코드 기준 심화 설명
-└── skills/glossary/SKILL.md   → /glossary 단축 명령
+├── skills/unblur/SKILL.md       → 용어 정리, 강도 조절(/unblur), 내 코드 기준 심화 설명
+├── skills/glossary/SKILL.md     → /glossary 단어장 기록
+├── skills/unblur-quiz/SKILL.md  → /unblur-quiz 내 코드 기준 3문제 복습
+└── skills/unblur-help/SKILL.md  → /unblur-help 명령어 요약 및 상태 확인
 ```
 
 ---

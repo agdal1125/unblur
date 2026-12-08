@@ -5,7 +5,10 @@
   "author": {
     "name": "unblur contributors"
   },
+  "homepage": "https://github.com/agdal1125/unblur",
+  "repository": "https://github.com/agdal1125/unblur",
   "license": "MIT",
+  "hooks": "./adapters/claude/hooks/claude-hooks.json",
   "keywords": [
     "unblur",
     "learning",

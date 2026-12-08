@@ -1,0 +1,20 @@
+# Agent Portability
+
+`unblur` separates its **Tier 1 passive protocol** ([`rules/AGENTS.md`](../rules/AGENTS.md)) from its **Tier 2 on-demand skills** (`skills/*/SKILL.md`). Host-specific files live cleanly under `adapters/` and `.claude-plugin/` so strict plugin validators stay green across ecosystems.
+
+## Supported Agents & File Mapping
+
+| Host | Files Used | Tier / Activation | Notes |
+| :--- | :--- | :--- | :--- |
+| **Google Antigravity (`agy`)** | `plugin.json`, `.agents/plugins/marketplace.json`, `rules/AGENTS.md`, `skills/*` | Full Plugin | `agy plugin install https://github.com/agdal1125/unblur` loads Tier 1 rule + all 4 skills (`/unblur`, `/glossary`, `/unblur-quiz`, `/unblur-help`). |
+| **Claude Code** | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `adapters/claude/hooks/*`, `skills/*` | Hook-Activated Plugin | `SessionStart` hook (`unblur-activate.js`) automatically injects `rules/AGENTS.md`; respects `UNBLUR_LEVEL=lite\|full\|deep\|off`. |
+| **Gemini CLI** | `gemini-extension.json`, `adapters/gemini/GEMINI.md`, `adapters/gemini/commands/glossary.toml` | Extension + Command | `contextFileName` loads `GEMINI.md` every session; copy `glossary.toml` for `/glossary`. |
+| **Cursor** | `adapters/cursor/unblur.mdc`, `skills/*` | Always-On Rule + Skills | Copy `.mdc` (`alwaysApply: true`) to `.cursor/rules/unblur.mdc` and `skills/*` to `.agents/skills/`. |
+| **Windsurf** | `adapters/windsurf/unblur.md` | Instruction-Tier | Copy to `.windsurf/rules/unblur.md`. |
+| **Cline** | `adapters/cline/unblur.md` | Instruction-Tier | Copy to `.clinerules/unblur.md`. |
+| **GitHub Copilot** | `adapters/copilot/copilot-instructions.md` | Instruction-Tier | Copy to `.github/copilot-instructions.md`. |
+| **Agent Skills (`npx skills`)** | `skills/*`, `rules/AGENTS.md` | On-Demand Skills | `npx skills add agdal1125/unblur`; optionally copy `rules/AGENTS.md` to workspace `AGENTS.md`. |
+
+## Adapter Invariants
+
+All 6 instruction adapters in `adapters/` are verified byte-for-byte identical (after stripping host YAML frontmatter) against [`rules/AGENTS.md`](../rules/AGENTS.md) on every CI run via `npm test` ([`scripts/validate.mjs`](../scripts/validate.mjs)).

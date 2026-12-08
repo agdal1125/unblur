@@ -1,0 +1,76 @@
+# Install Unblur
+
+Pick your AI coding agent below. Not listed? Copy [`rules/AGENTS.md`](./rules/AGENTS.md) into your workspace's `AGENTS.md`, or load [`skills/unblur/SKILL.md`](./skills/unblur/SKILL.md) as a skill. See [Agent Portability](./docs/agent-portability.md) for how each file maps to each host.
+
+---
+
+## Google Antigravity (`agy` CLI / IDE / App)
+
+Install from GitHub (loads the Tier 1 rule and all four skills—`/unblur`, `/glossary`, `/unblur-quiz`, `/unblur-help`):
+```bash
+agy plugin install https://github.com/agdal1125/unblur
+```
+
+Or share with your team in version control by copying this repository into `.agents/plugins/unblur/`.
+
+---
+
+## Claude Code
+
+Install directly from the built-in marketplace manifest (no manual `CLAUDE.md` copy-paste needed—the `SessionStart` hook in [`adapters/claude/hooks/claude-hooks.json`](./adapters/claude/hooks/claude-hooks.json) activates Loops 1 & 2 automatically):
+
+```text
+/plugin marketplace add agdal1125/unblur
+/plugin install unblur@unblur
+```
+
+Set a default intensity level via environment variable if desired (`UNBLUR_LEVEL=lite|full|deep|off`), or switch on the fly with `/unblur lite|full|deep|off`.
+
+*Fallback (without plugin hooks):* Append [`adapters/claude/CLAUDE.snippet.md`](./adapters/claude/CLAUDE.snippet.md) to `~/.claude/CLAUDE.md` or your project's `CLAUDE.md`.
+
+---
+
+## Gemini CLI
+
+1. Install as an extension (automatically loads [`adapters/gemini/GEMINI.md`](./adapters/gemini/GEMINI.md) as session context):
+   ```bash
+   gemini extensions install https://github.com/agdal1125/unblur
+   ```
+2. *(Optional `/glossary` slash command)* Copy [`adapters/gemini/commands/glossary.toml`](./adapters/gemini/commands/glossary.toml) into `~/.gemini/commands/glossary.toml`.
+
+---
+
+## Cursor
+
+1. Copy [`adapters/cursor/unblur.mdc`](./adapters/cursor/unblur.mdc) into `.cursor/rules/unblur.mdc` (`alwaysApply: true` is pre-configured).
+2. *(Optional `/glossary`, `/unblur-quiz`, `/unblur-help`)* Copy the folders under `skills/` into `.agents/skills/`.
+
+---
+
+## Windsurf
+
+Copy [`adapters/windsurf/unblur.md`](./adapters/windsurf/unblur.md) into `.windsurf/rules/unblur.md` in your workspace.
+
+---
+
+## Cline
+
+Copy [`adapters/cline/unblur.md`](./adapters/cline/unblur.md) into `.clinerules/unblur.md` in your workspace.
+
+---
+
+## GitHub Copilot
+
+Copy [`adapters/copilot/copilot-instructions.md`](./adapters/copilot/copilot-instructions.md) into `.github/copilot-instructions.md` (or append it to your existing instructions file).
+
+---
+
+## Universal Agent Skills (`npx skills`)
+
+Install across any [Agent Skills](https://agentskills.io)-compatible coding agent:
+
+```bash
+npx skills add agdal1125/unblur
+```
+
+*(To run Loops 1 & 2 passively without invoking the skill manually, also copy [`rules/AGENTS.md`](./rules/AGENTS.md) into your workspace's `AGENTS.md`.)*
