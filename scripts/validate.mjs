@@ -341,6 +341,7 @@ const markdownFilesToCheck = [
   resolve(ROOT, "docs/README.ja.md"),
   resolve(ROOT, "docs/README.zh-CN.md"),
   resolve(ROOT, "docs/agent-portability.md"),
+  resolve(ROOT, "docs/evaluation.md"),
 ];
 
 let totalLinks = 0;

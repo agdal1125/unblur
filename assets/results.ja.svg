@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ja" viewBox="0 0 1200 520" width="1200" height="520" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Hiragino Sans', 'PingFang SC', sans-serif">
+  <title>修正は同じ。名前まで身につく。</title>
+  <desc>12 回の実行のうち、AI が各項目を行った回数。初心者向けタスク 4 件 × 3 回、Claude Code + Claude Opus 5.5。</desc>
+  <style>
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Hiragino Sans', 'PingFang SC', sans-serif;
+    }
+    .surface { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; }
+    .title { fill: #0f172a; font-size: 26px; font-weight: 700; }
+    .subtitle { fill: #475569; font-size: 15px; font-weight: 400; }
+    .legend-label { fill: #0f172a; font-size: 15px; font-weight: 500; }
+    .row-label { fill: #0f172a; font-size: 16px; font-weight: 500; }
+    .value-label { fill: #0f172a; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .axis-label { fill: #475569; font-size: 15px; font-weight: 400; font-variant-numeric: tabular-nums; }
+    .footer { fill: #475569; font-size: 15px; font-weight: 400; }
+    .hairline { stroke: #e2e8f0; stroke-width: 1; }
+    .baseline { stroke: #475569; stroke-width: 1; stroke-opacity: 0.45; }
+    .bar-with { fill: #257de0; }
+    .bar-without { fill: #f47230; }
+
+    @media (prefers-color-scheme: dark) {
+      .surface { fill: #0f172a; stroke: #334155; }
+      .title { fill: #f1f5f9; }
+      .subtitle { fill: #94a3b8; }
+      .legend-label { fill: #f1f5f9; }
+      .row-label { fill: #f1f5f9; }
+      .value-label { fill: #f1f5f9; }
+      .axis-label { fill: #94a3b8; }
+      .footer { fill: #94a3b8; }
+      .hairline { stroke: #334155; }
+      .baseline { stroke: #94a3b8; stroke-opacity: 0.45; }
+      .bar-with { fill: #338ced; }
+      .bar-without { fill: #e76624; }
+    }
+  </style>
+
+  <!-- Card background -->
+  <rect class="surface" x="0.5" y="0.5" width="1199" height="519" rx="16" />
+
+  <!-- Header -->
+  <text class="title" x="40" y="56">修正は同じ。名前まで身につく。</text>
+  <text class="subtitle" x="40" y="83">12 回の実行のうち、AI が各項目を行った回数。初心者向けタスク 4 件 × 3 回、Claude Code + Claude Opus 5.5。</text>
+
+  <!-- Legend -->
+  <g>
+    <rect class="bar-with" x="40" y="100" width="12" height="12" rx="3" />
+    <text class="legend-label" x="60" y="111">unblur あり</text>
+    <rect class="bar-without" x="176" y="100" width="12" height="12" rx="3" />
+    <text class="legend-label" x="196" y="111">unblur なし</text>
+  </g>
+
+  <!-- Plot gridlines (0, 3, 6, 9, 12) -->
+  <g>
+    <line class="hairline" x1="587.5" y1="136" x2="587.5" y2="372" />
+    <line class="hairline" x1="755" y1="136" x2="755" y2="372" />
+    <line class="hairline" x1="922.5" y1="136" x2="922.5" y2="372" />
+    <line class="hairline" x1="1090" y1="136" x2="1090" y2="372" />
+    <line class="baseline" x1="420" y1="136" x2="420" y2="372" />
+  </g>
+
+  <!-- Row 1: Fixed the bug (12 / 12) -->
+  <g>
+    <text class="row-label" x="40" y="172.5">バグを修正した</text>
+    <path class="bar-with" d="M 420,148 H 1086 A 4,4 0 0 1 1090,152 V 162 A 4,4 0 0 1 1086,166 H 420 Z" />
+    <text class="value-label" x="1098" y="162.5">12/12</text>
+    <path class="bar-without" d="M 420,168 H 1086 A 4,4 0 0 1 1090,172 V 182 A 4,4 0 0 1 1086,186 H 420 Z" />
+    <text class="value-label" x="1098" y="182.5">12/12</text>
+  </g>
+
+  <!-- Row 2: Named the real term (12 / 4) -->
+  <g>
+    <text class="row-label" x="40" y="230.5">正式な用語を教えた</text>
+    <path class="bar-with" d="M 420,206 H 1086 A 4,4 0 0 1 1090,210 V 220 A 4,4 0 0 1 1086,224 H 420 Z" />
+    <text class="value-label" x="1098" y="220.5">12/12</text>
+    <path class="bar-without" d="M 420,226 H 639.33 A 4,4 0 0 1 643.33,230 V 240 A 4,4 0 0 1 639.33,244 H 420 Z" />
+    <text class="value-label" x="651.33" y="240.5">4/12</text>
+  </g>
+
+  <!-- Row 3: "Unblurred" note before coding (12 / 0) -->
+  <g>
+    <text class="row-label" x="40" y="288.5">コーディング前の "Unblurred" メモ</text>
+    <path class="bar-with" d="M 420,264 H 1086 A 4,4 0 0 1 1090,268 V 278 A 4,4 0 0 1 1086,282 H 420 Z" />
+    <text class="value-label" x="1098" y="278.5">12/12</text>
+    <text class="value-label" x="428" y="298.5">0/12</text>
+  </g>
+
+  <!-- Row 4: "Radar" block: what breaks next (12 / 0) -->
+  <g>
+    <text class="row-label" x="40" y="346.5">"Radar": 次につまずく点</text>
+    <path class="bar-with" d="M 420,322 H 1086 A 4,4 0 0 1 1090,326 V 336 A 4,4 0 0 1 1086,340 H 420 Z" />
+    <text class="value-label" x="1098" y="336.5">12/12</text>
+    <text class="value-label" x="428" y="356.5">0/12</text>
+  </g>
+
+  <!-- X-axis ticks and title -->
+  <g text-anchor="middle">
+    <text class="axis-label" x="420" y="394">0</text>
+    <text class="axis-label" x="587.5" y="394">3</text>
+    <text class="axis-label" x="755" y="394">6</text>
+    <text class="axis-label" x="922.5" y="394">9</text>
+    <text class="axis-label" x="1090" y="394">12</text>
+    <text class="axis-label" x="755" y="420">実行回数(12 回中)</text>
+  </g>
+
+  <!-- Footer -->
+  <line class="hairline" x1="40" y1="438" x2="1160" y2="438" />
+  <text class="footer" x="40" y="462">追加のコスト: 返答が 17% 長くなり(179 → 209 語)、1 回あたりの費用は約 18% 増。</text>
+  <text class="footer" x="40" y="484">方法・ケース・限界: docs/evaluation.md</text>
+</svg>
