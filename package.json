@@ -1,0 +1,31 @@
+{
+  "name": "unblur",
+  "version": "1.0.0",
+  "description": "Turn vague AI prompts into real domain fluency — pick up the right vocabulary while you build, with zero lectures or slowdown.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agdal1125/unblur.git"
+  },
+  "homepage": "https://github.com/agdal1125/unblur",
+  "bugs": {
+    "url": "https://github.com/agdal1125/unblur/issues"
+  },
+  "keywords": [
+    "unblur",
+    "agent-skills",
+    "ai-coding",
+    "claude-code",
+    "gemini-cli",
+    "cursor-rules",
+    "antigravity",
+    "developer-tools"
+  ],
+  "scripts": {
+    "test": "node scripts/validate.mjs",
+    "validate": "node scripts/validate.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

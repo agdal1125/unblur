@@ -3,6 +3,7 @@ name: Validate Package
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 jobs:
@@ -18,4 +19,4 @@ jobs:
           node-version: "22"
 
       - name: Run package validation suite
-        run: node scripts/validate.mjs
+        run: npm test

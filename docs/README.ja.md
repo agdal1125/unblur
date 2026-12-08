@@ -76,37 +76,38 @@ AI開発もまったく同じです。「足場から落ちた直後にジャン
 
 ## 30秒インストール
 
-お使いのAIツールに合わせて実行してください（`<owner>/unblur` は実際のリポジトリURLまたはローカルパスに置き換えてください）。
+お使いのAIツールに合わせて実行してください。Windsurf・Cline・GitHub Copilot を含む全ツールの手順は [**INSTALL.md**](../INSTALL.md) と [**対応ツール一覧**](./agent-portability.md) にまとめています。
 
 ### Google Antigravity（`agy` CLI / IDE / App）
-これ1つで、常駐ガイドと `/glossary` 単語帳の両方が有効になります。
+これ1つで、常駐ガイドと `/glossary`・`/unblur-quiz`・`/unblur-help` がすべて有効になります。
 ```bash
-agy plugin install https://github.com/<owner>/unblur
+agy plugin install https://github.com/agdal1125/unblur
 ```
 > **チームで使う場合:** リポジトリをプロジェクト内の `.agents/plugins/unblur/` に置くだけで全員に適用されます。
 
 ### Claude Code
-1. プラグインをインストールします（`unblur` と `/unblur:glossary` が追加されます）。
-   ```bash
-   claude plugin install https://github.com/<owner>/unblur
-   ```
-2. *（普段の会話でも自動反応させたい場合）* [`adapters/claude/CLAUDE.snippet.md`](../adapters/claude/CLAUDE.snippet.md) を `~/.claude/CLAUDE.md` またはプロジェクトの `CLAUDE.md` に追記してください。
+内蔵マーケットプレイスから追加すると `SessionStart` フックが自動起動し、手動で `CLAUDE.md` を編集しなくても普段の会話で動作します。
+```text
+/plugin marketplace add agdal1125/unblur
+/plugin install unblur@unblur
+```
+*（フックを使わない場合は [`adapters/claude/CLAUDE.snippet.md`](../adapters/claude/CLAUDE.snippet.md) を `CLAUDE.md` に追記してください。）*
 
 ### Gemini CLI
 1. 拡張機能としてインストールすると `adapters/gemini/GEMINI.md` が自動で読み込まれます。
    ```bash
-   gemini extensions install https://github.com/<owner>/unblur
+   gemini extensions install https://github.com/agdal1125/unblur
    ```
 2. *（任意：`/glossary` コマンド）* [`adapters/gemini/commands/glossary.toml`](../adapters/gemini/commands/glossary.toml) を `~/.gemini/commands/glossary.toml` にコピーします。
 
 ### Cursor
 1. [`adapters/cursor/unblur.mdc`](../adapters/cursor/unblur.mdc) を `.cursor/rules/unblur.mdc` にコピーします（`alwaysApply: true` 設定済み）。
-2. `skills/unblur/` と `skills/glossary/` を `.agents/skills/` にコピーすると `/glossary` やコード深掘りも使えます。
+2. `skills/` 内のフォルダを `.agents/skills/` にコピーすると `/glossary` や `/unblur-quiz`、`/unblur-help` も使えます。
 
 ### 汎用 Agent Skills（`npx skills`）
 [Agent Skills](https://agentskills.io) 対応ツール全般で使えます。
 ```bash
-npx skills add <owner>/unblur
+npx skills add agdal1125/unblur
 ```
 *（普段の会話から自動で効かせたい場合は、[`rules/AGENTS.md`](../rules/AGENTS.md) をワークスペースの `AGENTS.md` にコピーしてください。）*
 
@@ -137,12 +138,15 @@ npx skills add <owner>/unblur
 
 > **勝手にファイルを散らかしません:** 普段の作業中は `GLOSSARY.md` があればサッと目を通して*すでに覚えた言葉を繰り返さない*だけ。あなたが `/glossary` を呼ぶまで、ファイルを作ったり書き換えたりは一切しません。
 
-### 3. 気になった言葉だけ深掘りする（`"もっと詳しく"`）
+### 3. 気になった言葉だけ深掘りする（`"もっと詳しく"`）・強さ調整＆クイズ
 普段は**「1つの概念につき2文まで」**を厳守しています。気になったものがあればこう聞いてください。
 ```text
 Jump Buffering についてもっと詳しく教えて（go deeper on Jump Buffering）
 ```
 いま書いている**自分のコードの該当行**を直接指しながら、防げる不具合・仕組みの芯・別パターン・検索キーワードを端的にまとめてくれます。
+
+- **表示レベルの切り替え・一時停止:** `/unblur lite`（Loop 1のみ） · `/unblur full`（標準） · `/unblur deep`（トレードオフ一言追加） · `/unblur off`（このセッション中は停止）
+- **定着クイズ・コマンド一覧:** `/unblur-quiz`（`GLOSSARY.md` から3問のコード紐づけクイズ） · `/unblur-help`（コマンド一覧＆登録済み用語数）
 
 ---
 
@@ -156,8 +160,10 @@ Jump Buffering についてもっと詳しく教えて（go deeper on Jump Buffe
     普段は静かに待機し、表現がふわっとしている時だけ2〜3行で名前を教えてくれます。
 
 2層目 · 必要なときだけ開く単語帳（普段の負荷はゼロ）
-├── skills/unblur/SKILL.md     → 用語まとめ、GLOSSARY.md 更新、自分のコードに沿った深掘り
-└── skills/glossary/SKILL.md   → /glossary 専用コマンド
+├── skills/unblur/SKILL.md       → 用語まとめ、レベル切替(/unblur)、自分のコードに沿った深掘り
+├── skills/glossary/SKILL.md     → /glossary 専用コマンド
+├── skills/unblur-quiz/SKILL.md  → /unblur-quiz 自分のコードに基づく3問クイズ
+└── skills/unblur-help/SKILL.md  → /unblur-help コマンド一覧＆状態確認
 ```
 
 ---

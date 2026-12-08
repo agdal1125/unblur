@@ -76,37 +76,38 @@ That's what happens when you prompt AI with a symptom like *"jumping feels broke
 
 ## 30-Second Install
 
-Pick your AI coding tool below and swap `<owner>/unblur` for the GitHub repo URL (or your local clone path).
+Pick your AI coding tool below. Full instructions for Windsurf, Cline, and GitHub Copilot live in [**INSTALL.md**](../INSTALL.md) and [**Agent Portability**](./agent-portability.md).
 
 ### Google Antigravity (`agy` CLI / IDE / App)
-One command wires up both the always-on guide and the `/glossary` notebook:
+One command wires up the always-on guide plus `/glossary`, `/unblur-quiz`, and `/unblur-help`:
 ```bash
-agy plugin install https://github.com/<owner>/unblur
+agy plugin install https://github.com/agdal1125/unblur
 ```
 > **Sharing with a team?** Drop this repo into `.agents/plugins/unblur/` inside your project and commit it.
 
 ### Claude Code
-1. Install the plugin (adds the `unblur` and `/unblur:glossary` skills):
-   ```bash
-   claude plugin install https://github.com/<owner>/unblur
-   ```
-2. *(Recommended so Loops 1 & 2 fire automatically)* Append [`adapters/claude/CLAUDE.snippet.md`](../adapters/claude/CLAUDE.snippet.md) to `~/.claude/CLAUDE.md` or your project's `CLAUDE.md`.
+Install directly from the built-in marketplace—the `SessionStart` hook activates Loops 1 & 2 automatically without manual `CLAUDE.md` edits:
+```text
+/plugin marketplace add agdal1125/unblur
+/plugin install unblur@unblur
+```
+*(Without plugin hooks, you can still append [`adapters/claude/CLAUDE.snippet.md`](../adapters/claude/CLAUDE.snippet.md) to `CLAUDE.md`.)*
 
 ### Gemini CLI
 1. Install as an extension (automatically loads `adapters/gemini/GEMINI.md` into your session):
    ```bash
-   gemini extensions install https://github.com/<owner>/unblur
+   gemini extensions install https://github.com/agdal1125/unblur
    ```
 2. *(Optional `/glossary` shortcut)* Copy [`adapters/gemini/commands/glossary.toml`](../adapters/gemini/commands/glossary.toml) to `~/.gemini/commands/glossary.toml`.
 
 ### Cursor
 1. Copy [`adapters/cursor/unblur.mdc`](../adapters/cursor/unblur.mdc) to `.cursor/rules/unblur.mdc` (`alwaysApply: true`).
-2. Copy `skills/unblur/` and `skills/glossary/` into `.agents/skills/` to unlock `/glossary` and code deep dives.
+2. Copy the folders inside `skills/` into `.agents/skills/` to unlock `/glossary`, `/unblur-quiz`, and `/unblur-help`.
 
 ### Universal Agent Skills (`npx skills`)
 Works with any [Agent Skills](https://agentskills.io)-compatible coding tool:
 ```bash
-npx skills add <owner>/unblur
+npx skills add agdal1125/unblur
 ```
 *(Optional: copy [`rules/AGENTS.md`](../rules/AGENTS.md) into your workspace's `AGENTS.md` so Loops 1 & 2 run passively without calling the skill manually.)*
 
@@ -137,12 +138,15 @@ At the end of a feature or work session, run:
 
 > **Zero Unwanted File Clutter:** During normal coding, `unblur` only *peeks* at `GLOSSARY.md` (if it exists) so it stops repeating terms you've already learned—it **never** creates or edits files until you ask for `/glossary`.
 
-### 3. Zoom In Only When Curious (`"go deeper"`)
+### 3. Zoom In Only When Curious (`"go deeper"`) & Levels / Quiz
 By default, `unblur` obeys a strict **2-sentence cap** per concept. Whenever something catches your eye, just ask:
 ```text
 go deeper on Jump Buffering
 ```
 It anchors a tight breakdown straight to the relevant lines in your code—what breaks without it, the core rule, competing options, and exact search keywords.
+
+- **Dial detail up, down, or mute:** `/unblur lite` (Loop 1 only) · `/unblur full` (default) · `/unblur deep` (inline tradeoff cues) · `/unblur off` (pause for this session)
+- **Recall & quick reference:** `/unblur-quiz` (3 code-anchored recall questions from your `GLOSSARY.md`) · `/unblur-help` (commands & unlocked term count)
 
 ---
 
@@ -156,8 +160,10 @@ Layer 1 · A Whisper in Your Ear (<400 tokens)
     Always on, feather-light. Speaks up for 2–3 lines only when a prompt is blurry.
 
 Layer 2 · A Pocket Notebook (0 baseline tokens)
-├── skills/unblur/SKILL.md     → Loop 3 cheat-sheet extraction, GLOSSARY.md, & deep dives
-└── skills/glossary/SKILL.md   → Dedicated /glossary command
+├── skills/unblur/SKILL.md       → Loop 3 cheat-sheet extraction, /unblur levels, & deep dives
+├── skills/glossary/SKILL.md     → Dedicated /glossary command
+├── skills/unblur-quiz/SKILL.md  → 3-question recall quiz from your GLOSSARY.md
+└── skills/unblur-help/SKILL.md  → Quick command cheat sheet & term count
 ```
 
 ---

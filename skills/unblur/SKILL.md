@@ -3,23 +3,36 @@ name: unblur
 description: >-
   Turns vague, symptom-based prompts into sharp domain fluency. Extracts canonical domain vocabulary
   from recent code changes and conversation history into a Symptom-to-Term table and persistent
-  GLOSSARY.md ledger, or delivers code-anchored deep dives into specific concepts. Use when the user
-  invokes /glossary, says "extract terms", asks "what did I just learn?", asks to "go deeper" on an
-  unblurred term or radar bottleneck, or wants to audit or configure their domain glossary.
+  GLOSSARY.md ledger, switches intensity levels (/unblur lite|full|deep|off), or delivers
+  code-anchored deep dives into specific concepts. Use when the user invokes /unblur, /glossary,
+  says "extract terms", asks "what did I just learn?", or asks to "go deeper" on an unblurred term
+  or radar bottleneck.
+argument-hint: "[lite|full|deep|off]"
 license: MIT
 metadata:
   version: "1.0.0"
 ---
 
-# Unblur — Retroactive Glossary & Deep-Dive Skill
+# Unblur — Retroactive Glossary, Levels & Deep-Dive Skill
 
-Use this skill for **Loop 3 (Retroactive Glossary)**, **Code-Anchored Deep Dives**, and **Standalone Unblur** while preserving the Zero-Lecture, Evidence-Bound, and Momentum-First constraints. Always respond in the user's language (English, Korean, Japanese, Chinese, etc.), preserving canonical English terms alongside localized names when helpful.
+Use this skill for **Loop 3 (Retroactive Glossary)**, **Intensity / Mute Controls**, **Code-Anchored Deep Dives**, and **Standalone Unblur** while strictly preserving the **Zero-lecture**, **Evidence-bound**, and **Momentum first** constraints. Reply in the user's language (English, Korean, Japanese, Chinese, etc.), keeping the canonical English term next to each localized name.
+
+**Project root** means the git repository root, or the current working directory when there is no repository. Read and write `GLOSSARY.md` only there, never in a parent directory.
+
+## Levels (`/unblur [lite|full|deep|off]`)
+
+| Level | Behavior |
+| :--- | :--- |
+| **`lite`** | Loop 1 only: emit the `<=3-line` Unblurred nametag on vague prompts; suppress Loop 2 Radar. |
+| **`full`** *(default)* | Loop 1 Pre-Flight Unblur + Loop 2 Next-Bottleneck Radar on non-trivial changes. |
+| **`deep`** | `full` plus a 1-sentence inline tradeoff/alternative cue when naming patterns (still max 2 sentences per concept). |
+| **`off`** | Pause Unblur for the rest of this session without uninstalling. |
 
 ## Workflow A: Loop 3 — Retroactive Glossary (`/glossary`, `extract terms`, `"what did I just learn?"`)
 
 1. **Gather Concrete Evidence**:
    - Inspect recent conversation turns, modified files, and `git diff` (or `git diff HEAD~1`) when inside a git repository.
-   - Read `GLOSSARY.md` at the workspace root if it already exists.
+   - Read `GLOSSARY.md` at the project root if it already exists.
    - Infer the active domain(s) from the codebase stack, imports, and problem context.
 2. **Filter & Select 2–5 Canonical Domain Concepts**:
    - Extract **2–5 genuine domain concepts** actually implemented, fixed, or encountered in the session.
@@ -40,7 +53,7 @@ Use this skill for **Loop 3 (Retroactive Glossary)**, **Code-Anchored Deep Dives
 
 ## Workflow B: Code-Anchored Deep Dive (`"go deeper on <Term>"`)
 
-Trigger **ONLY** when the user explicitly asks to go deeper on a term surfaced by Loop 1, Loop 2, or Loop 3.
+Trigger **ONLY** when the user explicitly asks to go deeper on a term surfaced by Loop 1, Loop 2, or Loop 3. Explain only. Do not edit files unless the user asks for a change.
 
 1. **Anchor in Workspace Code**: Cite the exact file path and line range where the concept is implemented or where the bottleneck will appear.
 2. **Mechanics & Tradeoffs (Max 4 Bullets)**:

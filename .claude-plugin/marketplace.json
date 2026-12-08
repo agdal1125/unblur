@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "unblur",
+  "description": "Turn vague AI prompts into real domain fluency — pick up the right vocabulary while you build, with zero lectures or slowdown.",
+  "owner": {
+    "name": "agdal1125",
+    "url": "https://github.com/agdal1125"
+  },
+  "plugins": [
+    {
+      "name": "unblur",
+      "description": "Learn-while-building plugin: translates vague prompts into canonical domain terms, flags next bottlenecks, and builds a personal GLOSSARY.md.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

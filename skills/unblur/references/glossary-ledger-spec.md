@@ -25,4 +25,4 @@ Use [GLOSSARY.template.md](../assets/GLOSSARY.template.md) when initializing a n
   3. `Symptom / What You Asked` — Short quoted novice phrasing.
   4. `What We Actually Built` — Concrete mechanism implemented in code.
   5. `Next-Time Prompt Keyword` — Copy-pasteable senior-level prompt snippet.
-  6. `Code Anchor` — Relative file path (e.g., `` `src/player/jump.ts` ``).
+  6. `Code Anchor` — Relative file path in code formatting (e.g., src/player/jump.ts).
