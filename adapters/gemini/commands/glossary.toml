@@ -1,0 +1,12 @@
+description = "Extract canonical domain vocabulary from recent work into a Symptom-to-Term table and update GLOSSARY.md"
+prompt = """
+Run Unblur Loop 3 (Retroactive Glossary) using skills/glossary/SKILL.md and skills/unblur/SKILL.md:
+
+1. Inspect recent conversation turns, modified files, and git diff (if available).
+2. Read GLOSSARY.md at the workspace root if it exists.
+3. Extract 2-5 canonical domain concepts that were actually implemented, fixed, or encountered. Exclude generic programming terms.
+4. Output a 4-column Markdown table in the user's language: Symptom / What You Asked | What We Actually Built | Official Domain Term | Next-Time Prompt Keyword.
+5. Upsert only newly discovered terms into GLOSSARY.md (creating it if needed unless the user asks not to save), keeping entries concise and anchored to workspace file paths.
+
+Additional user note: {{args}}
+"""

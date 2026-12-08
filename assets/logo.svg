@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="24" y1="36" x2="104" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#bg)" stroke="#334155" stroke-width="2"/>
+  <path d="M26 44C34 38 40 50 48 44" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 64C34 58 40 70 48 64" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 84C34 78 40 90 48 84" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M56 64H74M68 56L76 64L68 72" stroke="url(#accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="82" y="36" width="22" height="14" rx="4" fill="url(#accent)"/>
+  <rect x="82" y="57" width="22" height="14" rx="4" fill="url(#accent)" fill-opacity="0.85"/>
+  <rect x="82" y="78" width="22" height="14" rx="4" fill="url(#accent)" fill-opacity="0.7"/>
+</svg>

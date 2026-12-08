@@ -1,0 +1,6 @@
+{
+  "name": "unblur",
+  "version": "1.0.0",
+  "description": "Turn vague prompts into sharp fluency: build at full speed while passively picking up the real vocabulary of any domain.",
+  "contextFileName": "adapters/gemini/GEMINI.md"
+}

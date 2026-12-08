@@ -1,0 +1,18 @@
+{
+  "name": "unblur",
+  "version": "1.0.0",
+  "description": "Turn vague prompts into sharp fluency: translate symptom-based intent into canonical domain terms, surface upcoming bottlenecks, and build a personal GLOSSARY.md ledger without slowing down.",
+  "author": {
+    "name": "unblur contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "unblur",
+    "learning",
+    "domain-vocabulary",
+    "silent-compliance-trap",
+    "glossary",
+    "agent-skill",
+    "multilingual"
+  ]
+}
