@@ -22,6 +22,24 @@
   <img alt="Rule Overhead: <400 tokens" src="https://img.shields.io/badge/Rule%20Overhead-%3C400%20tokens-22c55e" />
 </p>
 
+<p align="center">
+  <img src="../assets/hero.jpg" alt="A customer orders with a blurry speech bubble. The barista hands over the drink with a sharp name tag that reads Iced Vanilla Latte." width="820" />
+</p>
+
+---
+
+## What is `unblur`?
+
+`unblur` is a plugin for AI coding agents such as Claude Code, Antigravity, Gemini CLI, and Cursor. When you describe a symptom in your own words, the agent keeps building and tells you the **real name** of the thing in two or three lines.
+
+- **Who it is for:** anyone building with AI in a field that is new to them, such as games, image generation, payments, or backends.
+- **What it does:** names the term before coding (`Unblurred`), flags what breaks next after coding (`Radar`), and saves the terms you met to `GLOSSARY.md` when you ask.
+- **What it does not do:** lecture. A concept gets two sentences at most, and a request that already uses the right term gets no note at all.
+
+<p align="center">
+  <img src="../assets/how-it-works.en.svg" alt="How unblur works: you describe a symptom, Loop 1 names it before coding, Loop 2 flags the next bottleneck after coding, and Loop 3 saves the terms to GLOSSARY.md when you ask. Next time you ask with the real term." width="820" />
+</p>
+
 ---
 
 ## Why `unblur`? — The Mind-Reading Barista Trap
@@ -71,6 +89,36 @@ That's what happens when you prompt AI with a symptom like *"jumping feels broke
 </td>
 </tr>
 </table>
+
+---
+
+## Does It Work? We Measured It
+
+We gave the same beginner-style requests to Claude Code with `unblur` and without it, 12 runs each: four build tasks from web games, pixel art, and image generation, three runs per task, on Claude Opus 5.5.
+
+<p align="center">
+  <img src="../assets/results.en.svg" alt="Bar chart. Fixed the bug: 12 of 12 with unblur, 12 of 12 without. Named the real term: 12 of 12 with, 4 of 12 without. Unblurred note before coding: 12 of 12 with, 0 of 12 without. Radar block: 12 of 12 with, 0 of 12 without." width="820" />
+</p>
+
+- **The fix is just as good.** Both sides fixed the bug in 12 of 12 runs.
+- **The name only shows up with `unblur`.** With it, the agent named the real term in 12 of 12 runs. Without it, 4 of 12, and in 3 of those 4 the term was already a parameter name in the code (`guidance_scale`).
+- **It stays quiet when you don't need it.** Across six runs of a one-line color change and a request that already used the right term, the `Unblurred` note appeared zero times.
+- **It is not free.** Replies were 17% longer (179 → 209 words) and each run cost about 18% more.
+
+The on-demand features (`/glossary`, "go deeper") were measured separately with [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 3, which runs a real agent with and without the skill and scores both.
+
+| 6 cases × 5 attempts | Without the skill | With the `unblur` skill |
+| :--- | :---: | :---: |
+| User's goal met | 25/30 | **30/30** |
+| Effectiveness | 90.6% | **100.0%** |
+| Overall (Skill Lift) | 96.9% | **100.0%** (+3.1 points) |
+| Skill loaded when needed | n/a | 25/25 |
+| Skill loaded when not needed | n/a | 0/5 |
+| Tokens used | 2.32M | 3.42M (+47%) |
+
+The verdict is **PASS**. To be plain about it: current models already do well when you *ask* for a glossary (96.9% without the skill), so the lift for the on-demand features is small. It is under the +5 points that SkillEvaluator treats as a clear lift. The larger effect is in the chart above: you get the name **without asking**.
+
+The sample is small: 12 runs per side for the chart, 6 cases for SkillEvaluator, and one model. Method, cases, limits, and the commands to run everything again are in [docs/evaluation.md](./evaluation.md).
 
 ---
 
@@ -182,6 +230,8 @@ Zero runtime dependencies. With Node.js 18+, verify manifests, the `<400`-token 
 ```bash
 node scripts/validate.mjs
 ```
+
+To run the measurements again, see [docs/evaluation.md](./evaluation.md). The cases are in [`evals/always-on/`](../evals/always-on/) and [`skills/unblur/evals/`](../skills/unblur/evals/).
 
 PRs adding fresh domain examples to [`skills/unblur/references/domain-calibration-examples.md`](../skills/unblur/references/domain-calibration-examples.md) are always welcome!
 

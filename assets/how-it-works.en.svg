@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Hiragino Sans', 'PingFang SC', sans-serif">
+  <title>How unblur works</title>
+  <desc>Diagram showing one work session with unblur as four steps from left to right, a curved return loop back to the start, and a bottom band showing always-on versus on-demand components.</desc>
+  <defs>
+    <filter id="vague-blur" x="-10%" y="-25%" width="120%" height="150%">
+      <feGaussianBlur stdDeviation="0.6" />
+    </filter>
+  </defs>
+  <style>
+    .surface {
+      fill: #ffffff;
+      stroke: #e2e8f0;
+      stroke-width: 1;
+    }
+    .surface-fill {
+      fill: #ffffff;
+      stroke: none;
+    }
+    .card {
+      fill: #ffffff;
+      stroke: #e2e8f0;
+      stroke-width: 1.25;
+    }
+    .chip {
+      fill: #f1f5f9;
+      stroke: none;
+    }
+    .title {
+      fill: #0f172a;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .subtitle {
+      fill: #475569;
+      font-size: 16px;
+      font-weight: 400;
+    }
+    .step-label {
+      fill: #0ea5e9;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .card-heading {
+      fill: #0f172a;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .body-text {
+      fill: #475569;
+      font-size: 15px;
+      font-weight: 400;
+    }
+    .quote-vague {
+      fill: #475569;
+      font-size: 16px;
+      font-weight: 400;
+      font-style: italic;
+    }
+    .chip-label {
+      fill: #475569;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-size: 15px;
+      font-weight: 400;
+    }
+    .chip-term {
+      fill: #0ea5e9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .arrow-sky {
+      fill: none;
+      stroke: #0ea5e9;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .arrow-sky-head {
+      fill: #0ea5e9;
+      stroke: none;
+    }
+    .arrow-indigo {
+      fill: none;
+      stroke: #6366f1;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .arrow-indigo-head {
+      fill: #6366f1;
+      stroke: none;
+    }
+    .return-label {
+      fill: #475569;
+      font-size: 15px;
+      font-weight: 400;
+    }
+    .return-quote {
+      fill: #0f172a;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .bracket {
+      fill: none;
+      stroke: #e2e8f0;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .bracket-tag {
+      fill: #6366f1;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .bracket-desc {
+      fill: #475569;
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .surface {
+        fill: #0f172a;
+        stroke: #334155;
+      }
+      .surface-fill {
+        fill: #0f172a;
+      }
+      .card {
+        fill: #0f172a;
+        stroke: #334155;
+      }
+      .chip {
+        fill: #1e293b;
+      }
+      .title {
+        fill: #f1f5f9;
+      }
+      .subtitle {
+        fill: #94a3b8;
+      }
+      .step-label {
+        fill: #38bdf8;
+      }
+      .card-heading {
+        fill: #f1f5f9;
+      }
+      .body-text {
+        fill: #94a3b8;
+      }
+      .quote-vague {
+        fill: #94a3b8;
+      }
+      .chip-label {
+        fill: #94a3b8;
+      }
+      .chip-term {
+        fill: #38bdf8;
+      }
+      .arrow-sky {
+        stroke: #38bdf8;
+      }
+      .arrow-sky-head {
+        fill: #38bdf8;
+      }
+      .arrow-indigo {
+        stroke: #818cf8;
+      }
+      .arrow-indigo-head {
+        fill: #818cf8;
+      }
+      .return-label {
+        fill: #94a3b8;
+      }
+      .return-quote {
+        fill: #f1f5f9;
+      }
+      .bracket {
+        stroke: #334155;
+      }
+      .bracket-tag {
+        fill: #818cf8;
+      }
+      .bracket-desc {
+        fill: #94a3b8;
+      }
+    }
+  </style>
+
+  <!-- Canvas background -->
+  <rect class="surface" x="0.5" y="0.5" width="1199" height="559" rx="16" />
+
+  <!-- Header -->
+  <text class="title" x="26" y="54">How unblur works</text>
+  <text class="subtitle" x="26" y="82">You keep building. The agent adds the names.</text>
+
+  <!-- Card 1 -->
+  <rect class="card" x="26" y="114" width="266" height="244" rx="12" />
+  <text class="step-label" x="50" y="150">YOU</text>
+  <text class="card-heading" x="50" y="182">Describe the symptom</text>
+  <text class="quote-vague" x="50" y="237" filter="url(#vague-blur)">"Jumping feels broken</text>
+  <text class="quote-vague" x="50" y="263" filter="url(#vague-blur)">as I walk off a ledge."</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line class="arrow-sky" x1="297" y1="236" x2="310" y2="236" />
+  <polygon class="arrow-sky-head" points="316,236 308,231 308,241" />
+
+  <!-- Card 2 -->
+  <rect class="card" x="320" y="114" width="266" height="244" rx="12" />
+  <text class="step-label" x="344" y="150">LOOP 1 · BEFORE CODING</text>
+  <text class="card-heading" x="344" y="182">Names it, then builds</text>
+  <rect class="chip" x="344" y="202" width="218" height="88" rx="8" />
+  <text class="chip-label" x="368" y="237">Unblurred:</text>
+  <text class="chip-term" x="368" y="263">Coyote Time</text>
+  <text class="body-text" x="344" y="324">3 lines at most. No waiting.</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line class="arrow-sky" x1="591" y1="236" x2="604" y2="236" />
+  <polygon class="arrow-sky-head" points="610,236 602,231 602,241" />
+
+  <!-- Card 3 -->
+  <rect class="card" x="614" y="114" width="266" height="244" rx="12" />
+  <text class="step-label" x="638" y="150">LOOP 2 · AFTER CODING</text>
+  <text class="card-heading" x="638" y="182">Flags what breaks next</text>
+  <rect class="chip" x="638" y="202" width="218" height="88" rx="8" />
+  <text class="chip-label" x="662" y="237">Radar:</text>
+  <text class="chip-term" x="662" y="263">Jump Buffering</text>
+  <text class="body-text" x="638" y="324">1–2 next bottlenecks.</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line class="arrow-sky" x1="885" y1="236" x2="898" y2="236" />
+  <polygon class="arrow-sky-head" points="904,236 896,231 896,241" />
+
+  <!-- Card 4 -->
+  <rect class="card" x="908" y="114" width="266" height="244" rx="12" />
+  <text class="step-label" x="932" y="150">LOOP 3 · WHEN YOU ASK</text>
+  <text class="card-heading" x="932" y="182">Saves your vocabulary</text>
+  <rect class="chip" x="932" y="202" width="218" height="88" rx="8" />
+  <text class="chip-label" x="956" y="237">/glossary</text>
+  <text x="956" y="263" xml:space="preserve"><tspan class="chip-label">→ </tspan><tspan class="chip-term">GLOSSARY.md</tspan></text>
+  <text class="body-text" x="932" y="324">Skips terms you know.</text>
+
+  <!-- Return arrow (Card 4 bottom -> Card 1 bottom) -->
+  <path class="arrow-indigo" d="M 1041 364 L 1041 398 Q 1041 422 1017 422 L 183 422 Q 159 422 159 398 L 159 370" />
+  <polygon class="arrow-indigo-head" points="159,363 154,372 164,372" />
+
+  <!-- Centered label on return arrow -->
+  <rect class="surface-fill" x="380" y="406" width="440" height="32" rx="6" />
+  <text x="600" y="427" text-anchor="middle" xml:space="preserve"><tspan class="return-label">Next time you ask with the real term: </tspan><tspan class="return-quote">"Add 100ms coyote time"</tspan></text>
+
+  <!-- Bottom band: brackets aligned with Cards 2-3 and Card 4 -->
+  <!-- Bracket under Cards 2 and 3 (x: 320..880, center: 600) -->
+  <path class="bracket" d="M 320 468 L 320 478 Q 320 484 326 484 L 874 484 Q 880 484 880 478 L 880 468" />
+  <line class="bracket" x1="600" y1="484" x2="600" y2="492" />
+  <text x="600" y="516" text-anchor="middle" xml:space="preserve"><tspan class="bracket-tag">ALWAYS ON</tspan><tspan class="bracket-desc"> · one rule under 400 tokens, loaded at session start</tspan></text>
+
+  <!-- Bracket under Card 4 (x: 908..1174, center: 1041) -->
+  <path class="bracket" d="M 908 468 L 908 478 Q 908 484 914 484 L 1168 484 Q 1174 484 1174 478 L 1174 468" />
+  <line class="bracket" x1="1041" y1="484" x2="1041" y2="492" />
+  <text x="1041" y="516" text-anchor="middle" xml:space="preserve"><tspan class="bracket-tag">ON DEMAND</tspan><tspan class="bracket-desc"> · skills, no idle cost</tspan></text>
+</svg>
