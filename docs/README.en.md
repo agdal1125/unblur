@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Turn vague prompts into sharp fluency.</strong><br />
-  Build fast with AI while picking up the real language of any craft—zero lectures, zero slowdown.
+  Before the AI writes any code, it tells you in one line <strong>which term it took your words to mean</strong>.
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/Works%20With-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <400 tokens" src="https://img.shields.io/badge/Rule%20Overhead-%3C400%20tokens-22c55e" />
+  <img alt="Rule Overhead: <320 tokens" src="https://img.shields.io/badge/Rule%20Overhead-%3C320%20tokens-22c55e" />
 </p>
 
 <p align="center">
@@ -28,32 +28,47 @@
 
 ---
 
-## What is `unblur`?
+## The Mind-Reading Barista Trap
 
-`unblur` is a plugin for AI coding agents such as Claude Code, Antigravity, Gemini CLI, and Cursor. When you describe a symptom in your own words, the agent keeps building and tells you the **real name** of the thing in two or three lines.
+The barista at your regular cafe reads minds. You say *"something cold, sweet, and milky,"* and an Iced Vanilla Latte arrives.
 
-- **Who it is for:** anyone building with AI in a field that is new to them, such as games, image generation, payments, or backends.
-- **What it does:** names the term before coding (`Unblurred`), flags what breaks next after coding (`Radar`), and saves the terms you met to `GLOSSARY.md` when you ask.
-- **What it does not do:** lecture. A concept gets two sentences at most, and a request that already uses the right term gets no note at all.
+AI coding agents work the same way now. They translate your vague words into a technical term in their head, then build to that term. Say *"jumping feels broken right as I walk off a ledge,"* and the agent reads it as **Coyote Time** and quietly edits the code. You never see which term your words became.
+
+That feels convenient. It hides two traps.
+
+### Trap 1. A Right Guess Teaches You Nothing
+
+When the agent reads you correctly, the bug gets fixed. But you know exactly what you knew yesterday. A customer who never learns the drink's name has to describe it all over again at the next cafe. You cannot search for a term you never heard, so your next request is as vague as this one.
+
+### Trap 2. A Wrong Guess Leaves You Stuck
+
+When the barista hands over the wrong drink, a customer who does not know the menu can only say *"not this one, the sweet one."* A wrong guess from the agent works the same way. You cannot see what the agent took your words to mean, so you cannot tell where it went wrong. You have no word to correct it with, so you repeat the same description at greater length.
+
+Both traps have one cause. The translation happens in the agent's head, where you cannot see it.
+
+---
+
+## `unblur` Shows You the Translation
+
+`unblur` is a plugin for AI coding agents such as Claude Code, Antigravity, Gemini CLI, and Cursor. With it on, the agent says which term it took your words to mean before it writes any code.
+
+> **Unblurred:** You're describing **Coyote Time** — a brief grace window that lets players jump right after leaving a ledge.
+
+That one line answers both traps.
+
+- **A right guess leaves you the name.** Next time you can ask for "100ms coyote time." After the work, the agent also names one or two problems this code hits next.
+- **A wrong guess shows in the first line.** The term comes with a short definition, so you can tell that it does not match your symptom even if the term is new to you. You can see where the reading went wrong and correct it in one sentence.
+- **A real fork gets a question first.** When two or more incompatible designs fit your request, the agent does not guess. It asks one or two multiple-choice questions.
+
+Otherwise the agent does not stop to ask, and it does not lecture.
 
 <p align="center">
   <img src="../assets/how-it-works.en.svg" alt="How unblur works: you describe a symptom, Loop 1 names it before coding, Loop 2 flags the next bottleneck after coding, and Loop 3 saves the terms to GLOSSARY.md when you ask. Next time you ask with the real term." width="820" />
 </p>
 
----
+The two tables below are illustrations of the behavior. The measured results are in the next section.
 
-## Why `unblur`? — The Mind-Reading Barista Trap
-
-Whenever you step into unfamiliar territory—game feel, multiplayer netcode, audio, payments, UI accessibility, or backend queues—modern coding AIs are *almost too helpful*.
-
-> Imagine walking into a café not knowing the menu and asking for *"something cold, sweet, and milky with espresso."* The barista nods and silently hands you a delicious **Iced Vanilla Latte**.  
-> Great drink—except nobody ever told you what it's called. Tomorrow, at another café, you're back to waving your hands and describing it all over again.
-
-That's what happens when you prompt AI with a symptom like *"jumping feels broken right as I walk off a ledge."* The AI quietly adds the fix without mentioning that every game studio calls that **Coyote Time**. Your code works today, yet you leave the session no closer to knowing what to Google, how to steer the architecture, or what's about to break next.
-
-**`unblur`** fixes that in two or three crisp lines—keeping every ounce of your momentum while quietly upgrading your vocabulary as you ship.
-
-### Before vs. After
+### A Right Guess Leaves You the Name
 
 <table>
 <tr>
@@ -90,6 +105,47 @@ That's what happens when you prompt AI with a symptom like *"jumping feels broke
 </tr>
 </table>
 
+### A Wrong Guess Takes One Sentence to Fix
+
+<table>
+<tr>
+<th width="50%">Without <code>unblur</code></th>
+<th width="50%">With <code>unblur</code></th>
+</tr>
+<tr>
+<td valign="top">
+
+**You:** *"My jump keeps getting dropped."*
+
+**AI:** *"Done! I fixed the jump check in `PlayerController.ts`."*
+
+**You:** *"It still drops."*
+
+**AI:** *"I raised the grace window to 150ms."*
+
+❌ You can't see what the agent took your words to mean, so you can't say what is wrong.
+
+</td>
+<td valign="top">
+
+**You:** *"My jump keeps getting dropped."*
+
+**AI:**
+> **Unblurred:** You're describing **Coyote Time** — a brief grace window that lets players jump right after leaving a ledge.  
+> **Approach:** Adding a `100ms` decaying timer to `PlayerController.ts`.
+
+**You:** *"Not at ledges. It drops when I press right before landing."*
+
+**AI:**
+> **Unblurred:** That is **Jump Buffering** — remembering a jump pressed just before landing.  
+> **Approach:** Adding a `100ms` input buffer to `PlayerController.ts`.
+
+✅ The mismatch showed in the first line, so one sentence fixed it. You also leave with two terms.
+
+</td>
+</tr>
+</table>
+
 ---
 
 ## Does It Work? We Measured It
@@ -102,8 +158,10 @@ We gave the same beginner-style requests to Claude Code with `unblur` and withou
 
 - **The fix is just as good.** Both sides fixed the bug in 12 of 12 runs.
 - **The name only shows up with `unblur`.** With it, the agent named the real term in 12 of 12 runs. Without it, 4 of 12, and in 3 of those 4 the term was already a parameter name in the code (`guidance_scale`).
-- **It stays quiet when you don't need it.** Across six runs of a one-line color change and a request that already used the right term, the `Unblurred` note appeared zero times.
+- **It mostly stays quiet when you don't need it.** Across six runs of a one-line color change and a request that already used the right term, the `Unblurred` note appeared zero times in the first measurement. After the rule was shortened, it appeared in 2 of 6 runs, both on the color change.
 - **It is not free.** Replies were 17% longer (179 → 209 words) and each run cost about 18% more.
+
+Here is which trap these numbers cover. "Named the real term" measures Trap 1. For Trap 2 we measured only the precondition. With `unblur`, the agent stated its reading before coding in 12 of 12 runs, and without it in 0 of 12. We have not yet measured how fast a wrong reading gets corrected.
 
 The on-demand features (`/glossary`, "go deeper") were measured separately with [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 3, which runs a real agent with and without the skill and scores both.
 
@@ -117,6 +175,13 @@ The on-demand features (`/glossary`, "go deeper") were measured separately with 
 | Tokens used | 2.32M | 3.42M (+47%) |
 
 The verdict is **PASS**. To be plain about it: current models already do well when you *ask* for a glossary (96.9% without the skill), so the lift for the on-demand features is small. It is under the +5 points that SkillEvaluator treats as a clear lift. The larger effect is in the chart above: you get the name **without asking**.
+
+**Measured again on 2026-12-10.** The chart and the table above are the first measurement, from 2026-12-08. The always-on rule was shortened after that, and two things were measured again.
+
+- **The shorter rule works the same on build tasks.** The same 30 runs gave 12 of 12 fixes on both sides. The agent named the real term in 12 of 12 runs with `unblur` and in 5 of 12 without.
+- **The whole plugin met every goal.** SkillEvaluator 1.4.0 ran the hook, the rule, and all four skills together for 60 attempts in Docker. The agent met the user's goal in 30 of 30 attempts with the plugin and in 23 of 30 without.
+- **That run has no verdict.** The judge model failed to score one attempt without the plugin. SkillEvaluator marks such a run as incomplete and reports no lift.
+- **One thing to fix.** In the Korean glossary case, the `glossary` skill loaded in 1 of 5 attempts. The agent still met the goal in all 5.
 
 The sample is small: 12 runs per side for the chart, 6 cases for SkillEvaluator, and one model. Method, cases, limits, and the commands to run everything again are in [docs/evaluation.md](./evaluation.md).
 
@@ -168,6 +233,7 @@ Once installed, **you don't need to change how you talk to your AI.**
 ### 1. Keep Prompting in Plain Language
 - Ask in **Korean, English, Japanese, or Chinese**—`unblur` replies in your language while keeping the searchable English industry term alongside it.
 - **2–3 Line Heads-Up Before Coding:** Only when your prompt is vague or symptom-based, `unblur` puts the real name on it and **starts coding right away.** It only pauses with 1–2 quick multiple-choice options when two paths clash fundamentally (like *Hitscan* vs. *Projectile*).
+- **If the Reading Is Wrong:** Say the symptom again in one sentence, and `unblur` shows its new reading in the same form.
 - **Quick Radar After Big Changes:** After non-trivial features or bug fixes, it flags 1–2 real follow-up hurdles tied directly to the code you just wrote—one sentence each.
 - **Zero Noise When You Know Your Stuff:** Already using the right term, or asking for a quick tweak? It stays completely quiet.
 
@@ -203,7 +269,7 @@ It anchors a tight breakdown straight to the relevant lines in your code—what 
 You can't ask a tool to *"name the concept I don't know"* when you don't even realize there's a concept to name. So `unblur` splits the job cleanly:
 
 ```text
-Layer 1 · A Whisper in Your Ear (<400 tokens)
+Layer 1 · A Whisper in Your Ear (<320 tokens)
 └── rules/AGENTS.md (+ Gemini / Cursor / CLAUDE.md adapters)
     Always on, feather-light. Speaks up for 2–3 lines only when a prompt is blurry.
 
@@ -225,7 +291,7 @@ Layer 2 · A Pocket Notebook (0 baseline tokens)
 
 ## Validation & Contributing
 
-Zero runtime dependencies. With Node.js 18+, verify manifests, the `<400`-token budget, adapter sync, relative links across all four READMEs, and `agy plugin validate --strict`:
+Zero runtime dependencies. With Node.js 18+, verify manifests, the `<320`-token budget, adapter sync, relative links across all four READMEs, and `agy plugin validate --strict`:
 
 ```bash
 node scripts/validate.mjs
