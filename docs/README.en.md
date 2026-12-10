@@ -231,9 +231,9 @@ Zero runtime dependencies. With Node.js 18+, verify manifests, the `<400`-token 
 node scripts/validate.mjs
 ```
 
-To run the measurements again, see [docs/evaluation.md](./evaluation.md). The cases are in [`evals/always-on/`](../evals/always-on/) and [`skills/unblur/evals/`](../skills/unblur/evals/).
+To run the measurements again, see [docs/evaluation.md](./evaluation.md). The cases are in [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on) and [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals).
 
-PRs adding fresh domain examples to [`skills/unblur/references/domain-calibration-examples.md`](../skills/unblur/references/domain-calibration-examples.md) are always welcome!
+PRs adding fresh domain examples to [`skills/glossary/references/domain-calibration-examples.md`](../skills/glossary/references/domain-calibration-examples.md) are always welcome!
 
 ---
 

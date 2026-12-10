@@ -231,9 +231,9 @@ Jump Buffering についてもっと詳しく教えて（go deeper on Jump Buffe
 node scripts/validate.mjs
 ```
 
-効果測定を自分で再実行するには [docs/evaluation.md](./evaluation.md) を参照してください。ケースは [`evals/always-on/`](../evals/always-on/) と [`skills/unblur/evals/`](../skills/unblur/evals/) にあります。
+効果測定を自分で再実行するには [docs/evaluation.md](./evaluation.md) を参照してください。ケースは [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on) と [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals) にあります。
 
-[`skills/unblur/references/domain-calibration-examples.md`](../skills/unblur/references/domain-calibration-examples.md) への新しい分野の例の追加も大歓迎です！
+[`skills/glossary/references/domain-calibration-examples.md`](../skills/glossary/references/domain-calibration-examples.md) への新しい分野の例の追加も大歓迎です！
 
 ---
 

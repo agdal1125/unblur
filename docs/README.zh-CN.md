@@ -231,9 +231,9 @@ npx skills add agdal1125/unblur
 node scripts/validate.mjs
 ```
 
-想自己复现效果测量，请看 [docs/evaluation.md](./evaluation.md)。用例放在 [`evals/always-on/`](../evals/always-on/) 和 [`skills/unblur/evals/`](../skills/unblur/evals/)。
+想自己复现效果测量，请看 [docs/evaluation.md](./evaluation.md)。用例放在 [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on) 和 [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals)。
 
-欢迎提交 PR，尤其是给 [`skills/unblur/references/domain-calibration-examples.md`](../skills/unblur/references/domain-calibration-examples.md) 补充更多行业的地道示例！
+欢迎提交 PR，尤其是给 [`skills/glossary/references/domain-calibration-examples.md`](../skills/glossary/references/domain-calibration-examples.md) 补充更多行业的地道示例！
 
 ---
 

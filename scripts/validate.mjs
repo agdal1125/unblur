@@ -309,7 +309,7 @@ if (!existsSync(hookScriptPath)) {
       fail("Claude SessionStart Hook", "UNBLUR_LEVEL=off did not silence stdout cleanly");
     } else {
       const ledgerDir = mkdtempSync(resolve(tmpdir(), "unblur-"));
-      const template = readFileSync(resolve(ROOT, "skills/unblur/assets/GLOSSARY.template.md"), "utf8");
+      const template = readFileSync(resolve(ROOT, "skills/glossary/assets/GLOSSARY.template.md"), "utf8");
       writeFileSync(
         resolve(ledgerDir, "GLOSSARY.md"),
         `${template}| Game Feel | **Coyote Time** | "jump eaten" | grace window | "add coyote time" | \`src/jump.ts\` |
@@ -355,7 +355,7 @@ for (const skillPath of skillPaths) {
 
 const markdownFilesToCheck = [
   ...skillPaths,
-  resolve(ROOT, "skills/unblur/references/glossary-ledger-spec.md"),
+  resolve(ROOT, "skills/glossary/references/glossary-ledger-spec.md"),
   resolve(ROOT, "README.md"),
   resolve(ROOT, "INSTALL.md"),
   resolve(ROOT, "docs/README.en.md"),

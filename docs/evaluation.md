@@ -41,7 +41,7 @@ The two prompts that must not trigger the rule are a one-line color change and "
 
 ### Checks
 
-Every check is a text match on the agent's messages or on the edited file. [`evals/always-on/tally.py`](../evals/always-on/tally.py) holds the exact patterns.
+Every check is a text match on the agent's messages or on the edited file. [`evals/always-on/tally.py`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/tally.py) holds the exact patterns.
 
 - **Fixed the bug:** the edited file contains the expected fix. For example, `slime` must use `NEAREST` with a whole-number scale.
 - **Named the real term:** an accepted term appears in the agent's text before any Radar block. The list is generous on purpose, so a different valid name still counts.
@@ -78,7 +78,7 @@ evals/always-on/run.sh        # 3 runs per side, prints the counts
 evals/always-on/run.sh 1      # 1 run per side, about $0.85
 ```
 
-The measured rows are in [`evals/always-on/results/2026-12-08.json`](../evals/always-on/results/2026-12-08.json).
+The measured rows are in [`evals/always-on/results/2026-12-08.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-08.json).
 
 ## The on-demand skill
 
@@ -86,7 +86,7 @@ The measured rows are in [`evals/always-on/results/2026-12-08.json`](../evals/al
 
 - **Tool:** SkillEvaluator 1.3.1, `tier3 evaluate`. Tier 3 runs a real agent on each case twice, once with the skill installed and once without, and an LLM judge scores both.
 - **Agent and judge:** Claude Code with `claude-opus-5-5`. The judge is `claude-opus-5-5`.
-- **Cases:** 6 cases in [`skills/unblur/evals/evals.json`](../skills/unblur/evals/evals.json). Three ask for a glossary after a pixel-art, web-game, or image-generation session (one in Korean). Two ask to go deeper on a term. One is a plain color change that must not load the skill.
+- **Cases:** 6 cases in [`skills/unblur/evals/evals.json`](https://github.com/agdal1125/unblur/blob/main/skills/unblur/evals/evals.json). Three ask for a glossary after a pixel-art, web-game, or image-generation session (one in Korean). Two ask to go deeper on a term. One is a plain color change that must not load the skill.
 - **Size:** 6 cases × 5 attempts × 2 sides = 60 attempts. All 60 were scored.
 
 ### Results
@@ -117,7 +117,7 @@ Goals met per case:
 
 In every attempt, `GLOSSARY.md` was written inside the project workspace. An earlier version of the skill once wrote it two directories up, which is why `SKILL.md` now defines the project root.
 
-The full generated report is [`evals/skillevaluator/tier3-benchmark-2026-12-08.md`](../evals/skillevaluator/tier3-benchmark-2026-12-08.md).
+The full generated report is [`evals/skillevaluator/tier3-benchmark-2026-12-08.md`](https://github.com/agdal1125/unblur/blob/main/evals/skillevaluator/tier3-benchmark-2026-12-08.md).
 
 ### How to read it
 

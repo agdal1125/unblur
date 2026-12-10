@@ -41,7 +41,7 @@ Only when the user explicitly asks about a term from an Unblurred note, a Radar,
 
 ## Glossary (`/glossary`, "extract terms")
 
-Follow the sibling [glossary skill](../glossary/SKILL.md).
+Use the `glossary` skill.
 
 ## Standalone fallback
 

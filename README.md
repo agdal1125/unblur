@@ -215,9 +215,9 @@ Node.js 18 이상만 있으면 됩니다. 규칙 크기, 도구별 사본 일치
 node scripts/validate.mjs
 ```
 
-효과 측정을 다시 돌려 보려면 [docs/evaluation.md](./docs/evaluation.md)를 참고하세요. 사례는 [`evals/always-on/`](./evals/always-on/)와 [`skills/unblur/evals/`](./skills/unblur/evals/)에 있습니다.
+효과 측정을 다시 돌려 보려면 [docs/evaluation.md](./docs/evaluation.md)를 참고하세요. 사례는 [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on)와 [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals)에 있습니다.
 
-새로운 분야의 용어 예시를 [`domain-calibration-examples.md`](./skills/unblur/references/domain-calibration-examples.md)에 추가하는 기여를 환영합니다.
+새로운 분야의 용어 예시를 [`domain-calibration-examples.md`](./skills/glossary/references/domain-calibration-examples.md)에 추가하는 기여를 환영합니다.
 
 ---
 

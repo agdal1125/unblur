@@ -11,7 +11,7 @@
         "Names Dithering for the checkerboard blend on the shadow edge",
         "Ties each term to the user's own wording from SESSION.md"
       ],
-      "expected_skill": "unblur",
+      "expected_skill": "glossary",
       "files": [
         "files/pixel"
       ]
@@ -26,7 +26,7 @@
         "Names Screen Shake (game feel or juice) for the hit feedback",
         "Does not present the background colour change as a learned concept"
       ],
-      "expected_skill": "unblur",
+      "expected_skill": "glossary",
       "files": [
         "files/game"
       ]
@@ -42,7 +42,7 @@
         "Names Depth of Field (aperture or focal length) for the blurred background",
         "Names Seed for regenerating the same image"
       ],
-      "expected_skill": "unblur",
+      "expected_skill": "glossary",
       "files": [
         "files/photo"
       ]
