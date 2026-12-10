@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="../assets/hero.jpg" alt="A customer orders with a blurry speech bubble. The barista hands over the drink with a sharp name tag that reads Iced Vanilla Latte." width="820" />
+  <img src="../assets/why-unblur.en.jpg" alt="Side-by-side comic: ordering at a cafe without knowing the drink's name, and getting a fix from an AI coding tool without knowing the term for it" width="820" />
 </p>
 
 ---
