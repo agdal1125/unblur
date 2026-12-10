@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -215,10 +216,10 @@ if (!existsSync(canonicalRulePath)) {
   const estTokensWord = Math.ceil(words * 1.33);
   const estTokens = Math.max(estTokensChar, estTokensWord);
 
-  if (bytes > 2500 || estTokens >= 400) {
+  if (bytes > 2500 || estTokens >= 320) {
     fail(
       "Tier 1 Token Budget",
-      `rules/AGENTS.md exceeds budget (${estTokens} est. tokens, ${bytes} bytes; max <400 tokens and <=2500 bytes)`
+      `rules/AGENTS.md exceeds budget (${estTokens} est. tokens, ${bytes} bytes; max <320 tokens and <=2500 bytes)`
     );
   } else {
     pass("Tier 1 Token Budget", `${estTokens} est. tokens (${words} words, ${bytes} bytes)`);
@@ -307,7 +308,27 @@ if (!existsSync(hookScriptPath)) {
     } else if (runOff.status !== 0 || (runOff.stdout || "").trim() !== "") {
       fail("Claude SessionStart Hook", "UNBLUR_LEVEL=off did not silence stdout cleanly");
     } else {
-      pass("Claude SessionStart Hook", "Valid SessionStart JSON + UNBLUR_LEVEL=off silence verified");
+      const ledgerDir = mkdtempSync(resolve(tmpdir(), "unblur-"));
+      const template = readFileSync(resolve(ROOT, "skills/unblur/assets/GLOSSARY.template.md"), "utf8");
+      writeFileSync(
+        resolve(ledgerDir, "GLOSSARY.md"),
+        `${template}| Game Feel | **Coyote Time** | "jump eaten" | grace window | "add coyote time" | \`src/jump.ts\` |
+`
+      );
+      const runLedger = spawnSync(process.execPath, [hookScriptPath], {
+        encoding: "utf8",
+        env: { ...defaultEnv, CLAUDE_PROJECT_DIR: ledgerDir },
+      });
+      rmSync(ledgerDir, { recursive: true, force: true });
+      let ledgerCtx = "";
+      try {
+        ledgerCtx = JSON.parse(runLedger.stdout).hookSpecificOutput.additionalContext;
+      } catch {}
+      if (!ledgerCtx.endsWith("check): Coyote Time.")) {
+        fail("Claude SessionStart Hook", "Known terms from GLOSSARY.md were not injected as exactly `Coyote Time`");
+      } else {
+        pass("Claude SessionStart Hook", "Valid SessionStart JSON + off silence + GLOSSARY.md known-term injection verified");
+      }
     }
   }
 }

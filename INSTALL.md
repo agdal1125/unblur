@@ -1,6 +1,6 @@
 # Install Unblur
 
-Pick your AI coding agent below. Not listed? Copy [`rules/AGENTS.md`](./rules/AGENTS.md) into your workspace's `AGENTS.md`, or load [`skills/unblur/SKILL.md`](./skills/unblur/SKILL.md) as a skill. See [Agent Portability](./docs/agent-portability.md) for how each file maps to each host.
+Pick your AI coding agent below. Not listed? Copy [`rules/AGENTS.md`](./rules/AGENTS.md) into your workspace's `AGENTS.md`, or load the folders under [`skills/`](./skills) as skills. See [Agent Portability](./docs/agent-portability.md) for how each file maps to each host.
 
 ---
 

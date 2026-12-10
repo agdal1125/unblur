@@ -1,9 +1,8 @@
 ---
 name: unblur-help
 description: >-
-  Shows the Unblur quick reference, available commands (/unblur, /glossary, /unblur-quiz, go deeper),
-  intensity modes (lite, full, deep, off), and the current project's GLOSSARY.md term count. Use
-  when the user invokes /unblur-help, asks "how do I use unblur?", or asks for unblur commands.
+  Shows the Unblur command cheat sheet, current level, and GLOSSARY.md term count. Use for
+  /unblur-help or "how do I use unblur?".
 license: MIT
 metadata:
   version: "1.0.0"
@@ -22,7 +21,7 @@ Reply in the user's language (Korean, English, Japanese, Chinese, etc.) with a c
 
    | Command / Phrase | What It Does |
    | :--- | :--- |
-   | *(just prompt normally)* | Loop 1 unblurs vague symptoms in `<=3` lines; Loop 2 flags 1–2 next bottlenecks. |
+   | *(just prompt normally)* | Names the real term behind a vague prompt in `<=3` lines, then flags 1–2 next bottlenecks after the change. |
    | `/unblur lite\|full\|deep\|off` | Switch detail level (`lite` = nametag only, `full` = default, `deep` = tradeoff cues, `off` = pause). |
    | `/glossary` *(or `extract terms`)* | Extract 2–5 session concepts into a 4-column table and update `GLOSSARY.md`. |
    | `go deeper on <Term>` | Break down a term anchored directly to your workspace files. |

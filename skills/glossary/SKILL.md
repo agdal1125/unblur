@@ -1,8 +1,9 @@
 ---
 name: glossary
 description: >-
-  Runs the Unblur retroactive glossary: extracts 2-5 domain terms from the session into a table and
-  GLOSSARY.md. Use for /glossary or "extract terms". Do NOT use for build requests or mechanical edits.
+  Extracts the 2-5 domain terms this session actually used into a symptom-to-term table and saves
+  new ones to GLOSSARY.md. Use for /glossary, "extract terms", or "what did I just learn?".
+  Do NOT use for build requests or mechanical edits.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -10,11 +11,21 @@ metadata:
 
 # Unblur — Retroactive Glossary (`/glossary`)
 
-Execute **Loop 3 (Retroactive Glossary)** from the sibling [unblur skill](../unblur/SKILL.md):
+Reply in the user's language, keeping canonical English terms searchable. This file is self-contained: open the linked references only when a step says so.
 
-1. Inspect recent conversation turns, modified files, and `git diff` (when inside a git repository).
-2. Read `GLOSSARY.md` at the project root (git root, or the current directory without a repository) if it already exists.
-3. Extract **2–5 canonical domain concepts** actually implemented, fixed, or encountered. Strictly exclude generic programming terms (consult [Domain Calibration Examples](../unblur/references/domain-calibration-examples.md)).
-4. Render the 4-column Markdown table in chat in the user's language (keeping canonical English terms searchable):
-   `Symptom / What You Asked` | `What We Actually Built` | `Official Domain Term` | `Next-Time Prompt Keyword`.
-5. Upsert only newly unlocked terms into `GLOSSARY.md` following [Glossary Ledger Spec](../unblur/references/glossary-ledger-spec.md) and [GLOSSARY.template.md](../unblur/assets/GLOSSARY.template.md), unless the user explicitly requests chat-only output.
+1. **Gather evidence.** Use the conversation, the files touched, and `git diff` (or `git diff HEAD~1`) when in a git repository. Read `GLOSSARY.md` at the project root (git root, or the current directory without a repository) if it exists. Never use a parent directory.
+2. **Pick 2–5 domain concepts** that were actually implemented, fixed, or hit. Exclude generic programming basics (*async/await*, *hash map*, *REST API*, *null check*) unless they sit inside a specialized domain mechanism. Only when unsure whether a term is specific enough, open [Domain Calibration Examples](../unblur/references/domain-calibration-examples.md).
+3. **Show this table in chat** (localize the headers):
+
+   | Symptom / What You Asked | What We Actually Built | Official Domain Term | Next-Time Prompt Keyword |
+   | :--- | :--- | :--- | :--- |
+   | "Jump feels unresponsive at edges" | Added a 100ms grace period after leaving a ledge | **Coyote Time** | "Add 100ms coyote time to the jump controller" |
+
+4. **Save to `GLOSSARY.md`**, unless the user asked for chat-only output.
+   - If the file is missing, create it from [GLOSSARY.template.md](../unblur/assets/GLOSSARY.template.md).
+   - Append one row per **new** term (case-insensitive match on the term, ignoring `**`). Never duplicate a term.
+   - Row format, each cell under ~15 words:
+     `| Domain | **Official Domain Term** | "Symptom / What You Asked" | What We Actually Built | "Next-Time Prompt Keyword" | path/to/file |` (put the file path in code formatting)
+   - Update `Detected Domains` and `Last Updated` (`YYYY-MM-DD`) in the header.
+   - Edge cases are in the [Glossary Ledger Spec](../unblur/references/glossary-ledger-spec.md).
+5. **End with one status line**, e.g. `Logged 3 new terms to GLOSSARY.md (7 total unlocked).`

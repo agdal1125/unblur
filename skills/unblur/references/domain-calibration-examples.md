@@ -1,6 +1,6 @@
 # Domain Calibration Examples
 
-Use these examples to calibrate **specificity** during Loop 1 (Pre-Flight Compiler), Loop 2 (Unknown Unknowns Radar), and Loop 3 (Retroactive Glossary).
+Use these examples to calibrate **specificity** during the Unblurred note, the Radar, and `/glossary`.
 
 **The Specificity Rule:** Name the exact engineering primitive a senior domain specialist would type into Google, a design doc, or a postmortem. Reject generic software terms (*caching*, *state management*, *error handling*, *loop*, *API call*) unless narrowed to a canonical domain pattern (*Stale-While-Revalidate*, *Finite State Machine*, *Circuit Breaker*, *Fixed Timestep Accumulator*).
 

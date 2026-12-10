@@ -1,9 +1,8 @@
 ---
 name: unblur-quiz
 description: >-
-  Runs a fast 3-question code-anchored active-recall quiz drawn from the project's GLOSSARY.md
-  ledger or recent session work so learned domain terms stick. Use when the user invokes
-  /unblur-quiz, says "quiz me on my glossary", or asks to test their domain vocabulary.
+  Runs a 3-question, code-anchored recall quiz from GLOSSARY.md. Use for /unblur-quiz or
+  "quiz me on my glossary".
 license: MIT
 metadata:
   version: "1.0.0"
