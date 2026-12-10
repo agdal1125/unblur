@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="../assets/hero.jpg" alt="顾客用一个模糊的对话气泡点单，咖啡师递上饮料，杯上挂着一张清晰写着 Iced Vanilla Latte 的名牌。" width="820" />
+  <img src="../assets/why-unblur.zh-CN.jpg" alt="把在咖啡店不知道饮品名字就点单的情景，和在 AI 编程中不知道术语只拿到结果的情景并排对比的插图" width="820" />
 </p>
 
 ---
@@ -61,7 +61,7 @@
 <th width="50%">装了 <code>unblur</code></th>
 </tr>
 <tr>
-<td>
+<td valign="top">
 
 **你：** *“刚走下平台边缘时按跳跃总感觉失灵。”*
 
@@ -70,7 +70,7 @@
 ❌ 代码跑通了，但下次遇到同类问题还是只能瞎描述。
 
 </td>
-<td>
+<td valign="top">
 
 **你：** *“刚走下平台边缘时按跳跃总感觉失灵。”*
 

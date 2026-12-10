@@ -61,7 +61,7 @@ That's what happens when you prompt AI with a symptom like *"jumping feels broke
 <th width="50%">With <code>unblur</code></th>
 </tr>
 <tr>
-<td>
+<td valign="top">
 
 **You:** *"Jumping feels broken right as I walk off a ledge."*
 
@@ -70,7 +70,7 @@ That's what happens when you prompt AI with a symptom like *"jumping feels broke
 ❌ Code works, but you're still guessing tomorrow.
 
 </td>
-<td>
+<td valign="top">
 
 **You:** *"Jumping feels broken right as I walk off a ledge."*
 
