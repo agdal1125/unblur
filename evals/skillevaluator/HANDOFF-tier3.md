@@ -1,5 +1,7 @@
 # 핸드오프: unblur 플러그인 Tier 3 실측 (SkillEvaluator 1.4.0)
 
+> **상태 (2026-12-10):** 이 실측은 GitHub Actions(`.github/workflows/skillevaluator.yml`)에서 한 번 돌렸습니다. 실행 60회는 끝났지만 끈 쪽 1회를 판정 모델이 채점하지 못해 PASS/FAIL 판정은 나오지 않았습니다. 결과물은 `runs/`에 있고, README 4종과 `docs/evaluation.md`에 반영했습니다. 판정을 얻으려면 같은 워크플로를 다시 실행해야 합니다.
+
 이 문서는 unblur 플러그인 전체를 NVIDIA SkillEvaluator 1.4.0의 Tier 3로 실측하는 절차입니다. 사람이 그대로 따라 해도 되고, 이 PC의 Claude Code에 문서를 주고 맡겨도 됩니다.
 
 ## 목표

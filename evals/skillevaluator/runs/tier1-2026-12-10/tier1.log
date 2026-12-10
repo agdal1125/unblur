@@ -1,0 +1,1086 @@
+✓ SkillSpector 2.13.7 installed (checksum-verified)
+✓ Gitleaks 8.30.0 installed (checksum-verified)
+╭──────────────────────────────────────────────────────────────────────────────╮
+│  skillevaluator validate                                    plugin: unblur   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+[00:00:00] Tier 1: running
+[00:00:00] Tier 1/checks: running - schema
+[00:00:00] Tier 1/checks: running - security
+[00:00:43] Tier 1/checks: running - pii
+[00:00:43] Tier 1/checks: running - code-integrity
+[00:00:45] Tier 1/checks: running - unicode
+[00:00:45] Tier 1/checks: running - license
+[00:00:45] Tier 1/checks: running - quality
+[00:00:46] Tier 1/checks: running - lint
+[00:00:46] Tier 1/checks: running - version
+[00:00:46] Tier 1/checks: failed
+[00:00:46] Tier 1: failed
+╭─ Tier 1 · Static & Security ─────────────────────────────────────────────────╮
+│    checks      ✓ schema · ✓ version · ✗ security · ✓ pii · ✓ license ·       │
+│                ✓ code-integrity · ✓ unicode · ✓ quality · lint · harness     │
+│    scanners    SkillSpector 2.13.7, scan incomplete · Gitleaks 8.30.0        │
+│    summary     36/41 checks passed (79 sub-checks)  ·  1 failed  ·           │
+│                4 incomplete  ·  25 warnings                                  │
+│    n/a         code, lint, harness                                           │
+│                No code files found - code risk analysis is not applicable    │
+│    advisories  52                                                            │
+│                  quality score (4-dimension analysis) 34 · schema 17 ·       │
+│  plugin schema & component checks 1                                          │
+│                                                                              │
+│    what to fix ────────────────────────────────────────────────────────────  │
+│  1 security    skillspector JSON field 'analysis_completeness' reports       │
+│                incomplete analysis (status 'partial'):                       │
+│                scripts/validate.mjs:290-463 [static; static_parse_limit;     │
+│                runtime_dependent command_string_runtime;                     │
+│                analyzers=static_patterns_tool_misuse]; security scan did     │
+│                not complete. SkillSpector could not resolve a command or     │
+│                code string that is only known at run time (for example a     │
+│                process spawn whose arguments come from variables) in         │
+│                scripts/validate.mjs:290-463. Review that code, prefer fixed  │
+│                argument lists, and if the code is valid and safe report a    │
+│                minimal reproducer to SkillSpector; updating SkillSpector     │
+│                does not clear this limit today.                              │
+│  2 security    SkillSpector ran, but couldn't resolve the file reference at  │
+│                SKILL.md:16, SKILL.md:24, so the scan counts as incomplete    │
+│                → fix or remove the reference, or validate this skill on its  │
+│                  own                                                         │
+│  3 security    SkillSpector ran, but couldn't resolve the file reference at  │
+│                SKILL.md:17, SKILL.md:32, SKILL.md:50, so the scan counts as  │
+│                incomplete                                                    │
+│                → fix or remove the reference, or validate this skill on its  │
+│                  own                                                         │
+│                +3 more in detailed reports                                   │
+╰───────────────────────────────────────────────────────────── ✗ fail · 46.9s ─╯
+                       SkillEvaluator Validation Results                        
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Validator                      ┃   Status   ┃ Details                        ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Plugin Schema & Component      │    PASS    │ 1 checks passed                │
+│ Checks                         │            │                                │
+│ Security Scan                  │    FAIL    │ 3 errors, 25 warnings          │
+│ Security Scan                  │ INCOMPLETE │ skillspector did not complete  │
+│                                │            │ (1 errors)                     │
+│ Security Scan                  │ INCOMPLETE │ skillspector did not complete  │
+│                                │            │ (1 errors)                     │
+│ Security Scan                  │ INCOMPLETE │ skillspector did not complete  │
+│                                │            │ (1 errors)                     │
+│ Security Scan                  │ INCOMPLETE │ skillspector did not complete  │
+│                                │            │ (1 errors)                     │
+│ PII Scan                       │    PASS    │ 2 checks passed                │
+│ PII Scan                       │    PASS    │ 2 checks passed                │
+│ PII Scan                       │    PASS    │ 2 checks passed                │
+│ PII Scan                       │    PASS    │ 2 checks passed                │
+│ PII Scan                       │    PASS    │ 2 checks passed                │
+│ Secrets Detection              │    PASS    │ 1 checks passed                │
+│ Secrets Detection              │    PASS    │ 1 checks passed                │
+│ Secrets Detection              │    PASS    │ 1 checks passed                │
+│ Secrets Detection              │    PASS    │ 1 checks passed                │
+│ Secrets Detection              │    PASS    │ 1 checks passed                │
+│ Code Risk Analysis             │    PASS    │ OK                             │
+│ Code Risk Analysis             │    N/A     │ No code files found - code     │
+│                                │            │ risk analysis is not           │
+│                                │            │ applicable                     │
+│ Code Risk Analysis             │    N/A     │ No code files found - code     │
+│                                │            │ risk analysis is not           │
+│                                │            │ applicable                     │
+│ Code Risk Analysis             │    N/A     │ No code files found - code     │
+│                                │            │ risk analysis is not           │
+│                                │            │ applicable                     │
+│ Code Risk Analysis             │    N/A     │ No code files found - code     │
+│                                │            │ risk analysis is not           │
+│                                │            │ applicable                     │
+│ Code Integrity & Hygiene       │    PASS    │ No standard Python test-file   │
+│                                │            │ candidates found; target tests │
+│                                │            │ were not executed and coverage │
+│                                │            │ was not measured. Consider     │
+│                                │            │ adding tests.                  │
+│ Unicode Smuggling Detection    │    PASS    │ 1 checks passed                │
+│ Unicode Smuggling Detection    │    PASS    │ 1 checks passed                │
+│ Unicode Smuggling Detection    │    PASS    │ 1 checks passed                │
+│ Unicode Smuggling Detection    │    PASS    │ 1 checks passed                │
+│ Unicode Smuggling Detection    │    PASS    │ 1 checks passed                │
+│ License Compliance             │    PASS    │ 1 checks passed                │
+│ License Compliance             │    PASS    │ 1 checks passed                │
+│ License Compliance             │    PASS    │ 1 checks passed                │
+│ License Compliance             │    PASS    │ 1 checks passed                │
+│ License Compliance             │    PASS    │ 1 checks passed                │
+│ Schema & Repository Governance │    PASS    │ 8 checks passed                │
+│ Quality Score (4-Dimension     │    PASS    │ 1 checks passed; quality B     │
+│ Analysis)                      │            │ 84.5/100                       │
+│ Script Lint (Advisory)         │    N/A     │ No scripts/ or tools/          │
+│                                │            │ directory found                │
+│ Semantic Version Validation    │    PASS    │ 1 checks passed                │
+│ Schema & Repository Governance │    PASS    │ 8 checks passed                │
+│ Quality Score (4-Dimension     │    PASS    │ 1 checks passed; quality B     │
+│ Analysis)                      │            │ 88.5/100                       │
+│ Script Lint (Advisory)         │    N/A     │ No scripts/ or tools/          │
+│                                │            │ directory found                │
+│ Semantic Version Validation    │    PASS    │ 1 checks passed                │
+│ Schema & Repository Governance │    PASS    │ 8 checks passed                │
+│ Quality Score (4-Dimension     │    PASS    │ 1 checks passed; quality B     │
+│ Analysis)                      │            │ 87.2/100                       │
+│ Script Lint (Advisory)         │    N/A     │ No scripts/ or tools/          │
+│                                │            │ directory found                │
+│ Semantic Version Validation    │    PASS    │ 1 checks passed                │
+│ Schema & Repository Governance │    PASS    │ 8 checks passed                │
+│ Quality Score (4-Dimension     │    PASS    │ 1 checks passed; quality B     │
+│ Analysis)                      │            │ 86.0/100                       │
+│ Script Lint (Advisory)         │    N/A     │ No scripts/ or tools/          │
+│                                │            │ directory found                │
+│ Semantic Version Validation    │    PASS    │ 1 checks passed                │
+│ Plugin Tree Coverage           │    PASS    │ 1 checks passed                │
+│ Harness Compatibility          │    N/A     │ Not applicable in combined     │
+│                                │            │ validation; use harness-check  │
+│                                │            │ to assess native plugin        │
+│                                │            │ loading.                       │
+└────────────────────────────────┴────────────┴────────────────────────────────┘
+
+╭─────────────────╮
+│ Failure Details │
+╰─────────────────╯
+
+[Security Scan]
+Detect security vulnerabilities and PII/secrets
+[FAIL] Validation failed
+
+Summary:
+  • Errors: 3 (1 critical)
+  • Warnings: 25
+
+Execution errors:
+  • skillspector JSON field 'analysis_completeness' reports incomplete analysis 
+(status 'partial'): scripts/validate.mjs:290-463 [static; static_parse_limit; 
+runtime_dependent command_string_runtime; 
+analyzers=static_patterns_tool_misuse]; security scan did not complete. 
+SkillSpector could not resolve a command or code string that is only known at 
+run time (for example a process spawn whose arguments come from variables) in 
+scripts/validate.mjs:290-463. Review that code, prefer fixed argument lists, and
+if the code is valid and safe report a minimal reproducer to SkillSpector; 
+updating SkillSpector does not clear this limit today.
+  • adapters/claude/hooks/claude-hooks.json: SkillSpector could not model these 
+hooks and no matching reviewed waiver applied
+
+Issues:
+  1. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    INSTALL.md:68
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  2. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    INSTALL.md:73
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  3. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    README.md:140
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  4. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    README.md:143
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  5. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    docs/README.en.md:155
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  6. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    docs/README.en.md:158
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  7. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    docs/README.ja.md:155
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  8. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    docs/README.ja.md:158
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  9. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    docs/README.zh-CN.md:155
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  10. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    docs/README.zh-CN.md:158
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  11. [SECURITY-MEDIUM] MCP Rug Pull: npx skills
+     File:    docs/agent-portability.md:16
+     Check:   MCP server referenced without pinned version: 'npx skills'. (RP1)
+     Fix:     npx commands without a version suffix (e.g. @1.0.0) create a 
+rug-pull risk if the upstream server is compromised and publishes a malicious 
+update. Pin the version: npx @scope/server@1.2.3
+
+  12. [SECURITY-MEDIUM] Agent Snooping: skills/glossary/SKILL.md
+     File:    adapters/gemini/commands/glossary.toml:3
+     Check:   Skill Enumeration (AS3)
+     Content: description = "Extract canonical domain vocabulary from recent 
+work...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  13. [SECURITY-MEDIUM] Agent Snooping: skills/glossary/SKILL.md
+     File:    docs/README.en.md:212
+     Check:   Skill Enumeration (AS3)
+     Content: Layer 2 · A Pocket Notebook (0 baseline tokens)
+├── skills/unblur/S...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  14. [SECURITY-MEDIUM] Agent Snooping: skills/glossary/SKILL.md
+     File:    docs/README.ja.md:212
+     Check:   Skill Enumeration (AS3)
+     Content: 2層目 · 必要なときだけ開く単語帳（普段の負荷はゼロ）
+├── skills/unblur/SKILL.md       → 用語ま...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  15. [SECURITY-MEDIUM] Agent Snooping: skills/glossary/SKILL.md
+     File:    docs/README.zh-CN.md:212
+     Check:   Skill Enumeration (AS3)
+     Content: 第二层 · 复盘时才翻开的生词本（平时零开销）
+├── skills/unblur/SKILL.md       → 整理表格、强度切...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  16. [SECURITY-MEDIUM] Excessive Agency: without asking
+     File:    docs/README.en.md:119
+     Check:   Autonomous Decision Making (EA2)
+     Content: | Skill loaded when not needed | n/a | 0/5 |
+| Tokens used | 2.32M ...
+     Fix:     Skill enables autonomous high-impact decisions without 
+human-in-the-loop verification. Critical operations (destructive commands, 
+financial transactions, data deletion) should require explicit user 
+confirmation. Add human-in-the-loop confirmation for destructive, irreversible, 
+or high-impact operations. Never auto-execute commands that modify files, send 
+data, or alter system state.
+
+  17. [SECURITY-MEDIUM] Excessive Agency: without asking
+     File:    examples/game-dev-session.md:16
+     Check:   Autonomous Decision Making (EA2)
+     Content: > **Unblurred:** You are describing **Coyote Time** — a brief 
+grace...
+     Fix:     Skill enables autonomous high-impact decisions without 
+human-in-the-loop verification. Critical operations (destructive commands, 
+financial transactions, data deletion) should require explicit user 
+confirmation. Add human-in-the-loop confirmation for destructive, irreversible, 
+or high-impact operations. Never auto-execute commands that modify files, send 
+data, or alter system state.
+
+  18. [SECURITY-MEDIUM] Agent Snooping: skills/unblur-quiz/SKILL.md
+     File:    docs/README.en.md:213
+     Check:   Skill Enumeration (AS3)
+     Content: Layer 2 · A Pocket Notebook (0 baseline tokens)
+├── skills/unblur/S...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  19. [SECURITY-MEDIUM] Agent Snooping: skills/unblur-quiz/SKILL.md
+     File:    docs/README.ja.md:213
+     Check:   Skill Enumeration (AS3)
+     Content: 2層目 · 必要なときだけ開く単語帳（普段の負荷はゼロ）
+├── skills/unblur/SKILL.md       → 用語ま...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  20. [SECURITY-MEDIUM] Agent Snooping: skills/unblur-quiz/SKILL.md
+     File:    docs/README.zh-CN.md:213
+     Check:   Skill Enumeration (AS3)
+     Content: 第二层 · 复盘时才翻开的生词本（平时零开销）
+├── skills/unblur/SKILL.md       → 整理表格、强度切...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  21. [SECURITY-MEDIUM] Agent Snooping: skills/unblur-help/SKILL.md
+     File:    docs/README.en.md:214
+     Check:   Skill Enumeration (AS3)
+     Content: ├── skills/unblur/SKILL.md       → Loop 3 cheat-sheet extraction, 
+/...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  22. [SECURITY-MEDIUM] Agent Snooping: skills/unblur-help/SKILL.md
+     File:    docs/README.ja.md:214
+     Check:   Skill Enumeration (AS3)
+     Content: ├── skills/unblur/SKILL.md       → 
+用語まとめ、レベル切替(/unblur)、自分のコードに沿った深...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  23. [SECURITY-MEDIUM] Agent Snooping: skills/unblur-help/SKILL.md
+     File:    docs/README.zh-CN.md:214
+     Check:   Skill Enumeration (AS3)
+     Content: ├── skills/unblur/SKILL.md       → 
+整理表格、强度切换(/unblur)、结合代码的深度拆解
+├──...
+     Fix:     Skill enumerates or reads other installed skills. Access to other 
+skills' SKILL.md files or the skills directory reveals prompt instructions, 
+capabilities, and secrets that should be invisible to peer skills. Remove all 
+code or instructions that list or read other skills' files or directories. 
+Skills should operate independently; cross-skill access is a privilege 
+escalation.
+
+  24. [SECURITY-LOW] Supply Chain: curl -fsSLO 
+"https://github.com/NVIDIA/SkillEvaluator/releases/download/v${SE_VERSION}/${WHE
+EL}"
+          echo "${SE_WHEEL_SHA256}  ${WHEEL}" | sh
+     File:    .github/workflows/skillevaluator.yml:56
+     Check:   External Script Fetching (SC2)
+     Content: run: |
+          mkdir -p "$RUNNER_TEMP/se" && cd "$RUNNER_TEMP/se"...
+     Fix:     Remote code is downloaded and executed. This bypasses code review 
+and could introduce malicious code. Avoid downloading and executing remote 
+scripts. Use trusted packages from PyPI/npm. If remote fetch is required, verify
+checksums and use HTTPS.
+
+  25. [SECURITY-LOW] Bundled Execution Surface: 
+document:adapters/claude/hooks/claude-hooks.json
+     File:    adapters/claude/hooks/claude-hooks.json:1
+     Check:   Bundled hooks can execute when matching lifecycle events occur. 
+(BH1)
+     Fix:     Bundled lifecycle hooks can run automatically when their 
+configured events occur, so their reach and handler capability require review 
+before installation. Review bundled hook handlers, destinations, and event reach
+before install.
+
+  26. [SECURITY-CRITICAL] SkillSpector could not fully model the hooks in 
+adapters/claude/hooks/claude-hooks.json (analyzer bundled_execution_surface 
+could not verify what they do with hook input).
+     File:    adapters/claude/hooks/claude-hooks.json
+     Check:   skillspector_hook_payload_unverified
+     Fix:     Review adapters/claude/hooks/claude-hooks.json and the complete 
+packaged plugin. Supply a matching approval with --hook-waivers for eligible 
+command hooks.
+
+
+[Security Scan]
+Detect security vulnerabilities and PII/secrets
+[INCOMPLETE] skillspector did not complete
+
+Summary:
+  • Errors: 1
+
+Execution errors:
+  • skillspector JSON field 'analysis_completeness' reports caveats that 
+SkillEvaluator does not accept (status 'complete_with_caveats'): SKILL.md:16 
+[reference_resolution; reference_missing]; SKILL.md:24 [reference_resolution; 
+reference_missing]; security scan did not complete. Missing references require a
+standalone target with complete, matching reference and scan evidence. See 
+https://docs.nvidia.com/skills/skillevaluator/tier1-validation.
+
+[Security Scan]
+Detect security vulnerabilities and PII/secrets
+[INCOMPLETE] skillspector did not complete
+
+Summary:
+  • Errors: 1
+
+Execution errors:
+  • skillspector JSON field 'analysis_completeness' reports caveats that 
+SkillEvaluator does not accept (status 'complete_with_caveats'): SKILL.md:17 
+[reference_resolution; reference_missing]; SKILL.md:32 [reference_resolution; 
+reference_missing]; SKILL.md:50 [reference_resolution; reference_missing]; 
+security scan did not complete. Missing references require a standalone target 
+with complete, matching reference and scan evidence. See 
+https://docs.nvidia.com/skills/skillevaluator/tier1-validation.
+
+[Security Scan]
+Detect security vulnerabilities and PII/secrets
+[INCOMPLETE] skillspector did not complete
+
+Summary:
+  • Errors: 1
+
+Execution errors:
+  • skillspector JSON field 'analysis_completeness' reports caveats that 
+SkillEvaluator does not accept (status 'complete_with_caveats'): SKILL.md:18 
+[reference_resolution; reference_missing]; SKILL.md:26 [reference_resolution; 
+reference_missing]; SKILL.md:28 [reference_resolution; reference_missing]; and 1
+more; security scan did not complete. Missing references require a standalone 
+target with complete, matching reference and scan evidence. See 
+https://docs.nvidia.com/skills/skillevaluator/tier1-validation.
+
+[Security Scan]
+Detect security vulnerabilities and PII/secrets
+[INCOMPLETE] skillspector did not complete
+
+Summary:
+  • Errors: 1
+
+Execution errors:
+  • skillspector JSON field 'analysis_completeness' reports caveats that 
+SkillEvaluator does not accept (status 'complete_with_caveats'): SKILL.md:18 
+[reference_resolution; reference_missing]; SKILL.md:19 [reference_resolution; 
+reference_missing]; SKILL.md:23 [reference_resolution; reference_missing]; and 1
+more; security scan did not complete. Missing references require a standalone 
+target with complete, matching reference and scan evidence. See 
+https://docs.nvidia.com/skills/skillevaluator/tier1-validation.
+╭───────────────────────╮
+│ Non-blocking Findings │
+╰───────────────────────╯
+
+[Plugin Schema & Component Checks]
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 1
+
+Details:
+  [OK] plugin_schema: Completed bounded plugin manifest and component checks
+Issues:
+  1. [PLUGIN_SCHEMA-LOW] hook SessionStart (matcher 
+'startup|resume|clear|compact') in adapters/claude/hooks/claude-hooks.json: the 
+command handler's output is injected into the agent's context on every 
+SessionStart
+     File:    
+/home/runner/work/unblur/unblur/adapters/claude/hooks/claude-hooks.json
+     Check:   plugin_hook_context_injection
+     Fix:     Review what the hook emits; keep injected context minimal and 
+never derived from untrusted remote content.
+
+
+[Schema & Repository Governance]
+Validate SKILL.md frontmatter and repository structure
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 8
+
+Details:
+  [OK] manifest_exists: Found skill manifest: SKILL.md 
+(file_path=/home/runner/work/unblur/unblur/skills/glossary/SKILL.md)
+  [OK] frontmatter_valid: Valid frontmatter for skill 'glossary' 
+(description_length=236)
+  [OK] folder_hierarchy: Valid general skill structure: skills/glossary/
+  [OK] naming_convention: Folder name 'glossary' follows kebab-case convention 
+(name_length=8)
+  [OK] line_count: SKILL.md within line limit (31/500) (line_count=31, 
+limit=500)
+  [OK] body_heading: Body contains a top-level heading
+  [OK] optional_files: Found optional supporting files: assets, references 
+(files_found=['assets', 'references'])
+  [OK] name_consistency: Directory name matches frontmatter: 'glossary'
+Issues:
+  1. [SCHEMA-MEDIUM] Missing recommended section: '## Instructions'
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Instructions' or '## Usage' section. Per 
+agentskills.io the body format is unrestricted, so this is a convention nudge — 
+it also gives the quality scorer a stable anchor for instruction-quality 
+heuristics.
+
+  2. [SCHEMA-MEDIUM] Missing recommended section: '## Examples'
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Examples' section. If examples are already 
+inline under instructions, this can be skipped.
+
+  3. [SCHEMA-LOW] Author not specified in metadata
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   author_missing
+     Fix:     Add 'metadata.author' with a person, team, or organization name, 
+or 'Name <email@example.com>' to include a contact address
+
+  4. [SCHEMA-LOW] Description has its trigger at characters 121-128; some 
+harnesses show only the first ~60 characters in their skill list
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   description_trigger
+     Fix:     State when to use the skill within the first 60 characters
+
+
+[Quality Score (4-Dimension Analysis)]
+Skill quality scoring across Correctness (35%), Discoverability (25%), 
+Reliability (25%), and Efficiency (15%)
+
+  Overall: 84.5/100 (Grade: B)
+  Skill Type: resource-based
+
+                            Quality Scores by Skill                             
+┏━━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Skill    ┃ Grade ┃ Score ┃ Correctne… ┃ Discovera… ┃ Reliabili… ┃ Efficiency ┃
+┡━━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━┩
+│ glossary │   B   │  84.5 │         85 │         90 │         75 │         90 │
+└──────────┴───────┴───────┴────────────┴────────────┴────────────┴────────────┘
+
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 1
+
+Details:
+  [OK] quality_score: Score: 84.5/100 (Grade: B) (overall_score=84.5, grade=B, 
+skill_type=resource-based)
+Issues:
+  1. [QUALITY-LOW] No examples provided
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add example usage with code blocks
+
+  2. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.author'
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'author' under metadata: — Author name or team (under 
+metadata:)
+
+  3. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.tags'
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'tags' under metadata: — Categorization tags (under metadata:,
+list of 1-5 items)
+
+  4. [QUALITY-LOW] Description very long (recommend 50-150 chars): 236 chars, 
+maximum 200
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_discoverability
+     Fix:     Keep descriptions concise for progressive disclosure
+
+  5. [QUALITY-LOW] No '## Purpose' section
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_discoverability
+     Fix:     Add purpose section to clarify use cases
+
+  6. [QUALITY-LOW] No mention of error handling or validation
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_reliability
+     Fix:     Document expected errors and how to handle them
+
+  7. [QUALITY-LOW] No prerequisites/requirements documented
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_reliability
+     Fix:     Document dependencies, API keys, or setup needed
+
+  8. [QUALITY-LOW] No limitations documented
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Limitations' section with known issues/constraints
+
+  9. [QUALITY-LOW] No troubleshooting section documented
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Troubleshooting' with Error/Cause/Solution patterns
+
+  10. [QUALITY-MEDIUM] Deeply nested references in glossary-ledger-spec.md
+     File:    /home/runner/work/unblur/unblur/skills/glossary/SKILL.md
+     Check:   quality_efficiency
+     Fix:     Keep references one level deep from SKILL.md
+
+
+[Schema & Repository Governance]
+Validate SKILL.md frontmatter and repository structure
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 8
+
+Details:
+  [OK] manifest_exists: Found skill manifest: SKILL.md 
+(file_path=/home/runner/work/unblur/unblur/skills/unblur/SKILL.md)
+  [OK] frontmatter_valid: Valid frontmatter for skill 'unblur' 
+(description_length=202)
+  [OK] folder_hierarchy: Valid general skill structure: skills/unblur/
+  [OK] naming_convention: Folder name 'unblur' follows kebab-case convention 
+(name_length=6)
+  [OK] line_count: SKILL.md within line limit (50/500) (line_count=50, 
+limit=500)
+  [OK] body_heading: Body contains a top-level heading
+  [OK] optional_files: Skill directory contains only expected files
+  [OK] name_consistency: Directory name matches frontmatter: 'unblur'
+Issues:
+  1. [SCHEMA-MEDIUM] Missing recommended section: '## Instructions'
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Instructions' or '## Usage' section. Per 
+agentskills.io the body format is unrestricted, so this is a convention nudge — 
+it also gives the quality scorer a stable anchor for instruction-quality 
+heuristics.
+
+  2. [SCHEMA-MEDIUM] Missing recommended section: '## Examples'
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Examples' section. If examples are already 
+inline under instructions, this can be skipped.
+
+  3. [SCHEMA-LOW] Author not specified in metadata
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   author_missing
+     Fix:     Add 'metadata.author' with a person, team, or organization name, 
+or 'Name <email@example.com>' to include a contact address
+
+  4. [SCHEMA-LOW] Description has its trigger at characters 108-115; some 
+harnesses show only the first ~60 characters in their skill list
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   description_trigger
+     Fix:     State when to use the skill within the first 60 characters
+
+  5. [SCHEMA-LOW] Frontmatter field(s) outside the agentskills.io spec: 
+argument-hint; agent harnesses do not pass them to the model
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   unknown_field
+     Fix:     Remove them or move them under 'metadata'
+
+
+[Quality Score (4-Dimension Analysis)]
+Skill quality scoring across Correctness (35%), Discoverability (25%), 
+Reliability (25%), and Efficiency (15%)
+
+  Overall: 88.5/100 (Grade: B)
+  Skill Type: guide-only
+
+                            Quality Scores by Skill                             
+┏━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Skill  ┃ Grade ┃ Score ┃ Correctness ┃ Discoverab… ┃ Reliabili… ┃ Efficiency ┃
+┡━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━┩
+│ unblur │   B   │  88.5 │          85 │          90 │         85 │        100 │
+└────────┴───────┴───────┴─────────────┴─────────────┴────────────┴────────────┘
+
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 1
+
+Details:
+  [OK] quality_score: Score: 88.5/100 (Grade: B) (overall_score=88.5, grade=B, 
+skill_type=guide-only)
+Issues:
+  1. [QUALITY-LOW] No examples provided
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add example usage with code blocks
+
+  2. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.author'
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'author' under metadata: — Author name or team (under 
+metadata:)
+
+  3. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.tags'
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'tags' under metadata: — Categorization tags (under metadata:,
+list of 1-5 items)
+
+  4. [QUALITY-LOW] Description very long (recommend 50-150 chars): 202 chars, 
+maximum 200
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_discoverability
+     Fix:     Keep descriptions concise for progressive disclosure
+
+  5. [QUALITY-LOW] No '## Purpose' section
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_discoverability
+     Fix:     Add purpose section to clarify use cases
+
+  6. [QUALITY-LOW] No prerequisites/requirements documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_reliability
+     Fix:     Document dependencies, API keys, or setup needed
+
+  7. [QUALITY-LOW] No limitations documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Limitations' section with known issues/constraints
+
+  8. [QUALITY-LOW] No troubleshooting section documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Troubleshooting' with Error/Cause/Solution patterns
+
+
+[Schema & Repository Governance]
+Validate SKILL.md frontmatter and repository structure
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 8
+
+Details:
+  [OK] manifest_exists: Found skill manifest: SKILL.md 
+(file_path=/home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md)
+  [OK] frontmatter_valid: Valid frontmatter for skill 'unblur-help' 
+(description_length=128)
+  [OK] folder_hierarchy: Valid general skill structure: skills/unblur-help/
+  [OK] naming_convention: Folder name 'unblur-help' follows kebab-case 
+convention (name_length=11)
+  [OK] line_count: SKILL.md within line limit (31/500) (line_count=31, 
+limit=500)
+  [OK] body_heading: Body contains a top-level heading
+  [OK] optional_files: Skill directory contains only expected files
+  [OK] name_consistency: Directory name matches frontmatter: 'unblur-help'
+Issues:
+  1. [SCHEMA-MEDIUM] Missing recommended section: '## Instructions'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Instructions' or '## Usage' section. Per 
+agentskills.io the body format is unrestricted, so this is a convention nudge — 
+it also gives the quality scorer a stable anchor for instruction-quality 
+heuristics.
+
+  2. [SCHEMA-MEDIUM] Missing recommended section: '## Examples'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Examples' section. If examples are already 
+inline under instructions, this can be skipped.
+
+  3. [SCHEMA-LOW] Author not specified in metadata
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   author_missing
+     Fix:     Add 'metadata.author' with a person, team, or organization name, 
+or 'Name <email@example.com>' to include a contact address
+
+  4. [SCHEMA-LOW] Description has its trigger at characters 81-88; some 
+harnesses show only the first ~60 characters in their skill list
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   description_trigger
+     Fix:     State when to use the skill within the first 60 characters
+
+
+[Quality Score (4-Dimension Analysis)]
+Skill quality scoring across Correctness (35%), Discoverability (25%), 
+Reliability (25%), and Efficiency (15%)
+
+  Overall: 87.2/100 (Grade: B)
+  Skill Type: guide-only
+
+                            Quality Scores by Skill                             
+┏━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Skill      ┃ Grade ┃ Score ┃ Correctne… ┃ Discover… ┃ Reliabili… ┃ Efficien… ┃
+┡━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━┩
+│ unblur-he… │   B   │  87.2 │         85 │        95 │         75 │       100 │
+└────────────┴───────┴───────┴────────────┴───────────┴────────────┴───────────┘
+
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 1
+
+Details:
+  [OK] quality_score: Score: 87.2/100 (Grade: B) (overall_score=87.2, grade=B, 
+skill_type=guide-only)
+Issues:
+  1. [QUALITY-LOW] No examples provided
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add example usage with code blocks
+
+  2. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.author'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'author' under metadata: — Author name or team (under 
+metadata:)
+
+  3. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.tags'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'tags' under metadata: — Categorization tags (under metadata:,
+list of 1-5 items)
+
+  4. [QUALITY-LOW] No '## Purpose' section
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_discoverability
+     Fix:     Add purpose section to clarify use cases
+
+  5. [QUALITY-LOW] No mention of error handling or validation
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_reliability
+     Fix:     Document expected errors and how to handle them
+
+  6. [QUALITY-LOW] No prerequisites/requirements documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_reliability
+     Fix:     Document dependencies, API keys, or setup needed
+
+  7. [QUALITY-LOW] No limitations documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Limitations' section with known issues/constraints
+
+  8. [QUALITY-LOW] No troubleshooting section documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur-help/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Troubleshooting' with Error/Cause/Solution patterns
+
+
+[Schema & Repository Governance]
+Validate SKILL.md frontmatter and repository structure
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 8
+
+Details:
+  [OK] manifest_exists: Found skill manifest: SKILL.md 
+(file_path=/home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md)
+  [OK] frontmatter_valid: Valid frontmatter for skill 'unblur-quiz' 
+(description_length=112)
+  [OK] folder_hierarchy: Valid general skill structure: skills/unblur-quiz/
+  [OK] naming_convention: Folder name 'unblur-quiz' follows kebab-case 
+convention (name_length=11)
+  [OK] line_count: SKILL.md within line limit (28/500) (line_count=28, 
+limit=500)
+  [OK] body_heading: Body contains a top-level heading
+  [OK] optional_files: Skill directory contains only expected files
+  [OK] name_consistency: Directory name matches frontmatter: 'unblur-quiz'
+Issues:
+  1. [SCHEMA-MEDIUM] Missing recommended section: '## Instructions'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Instructions' or '## Usage' section. Per 
+agentskills.io the body format is unrestricted, so this is a convention nudge — 
+it also gives the quality scorer a stable anchor for instruction-quality 
+heuristics.
+
+  2. [SCHEMA-MEDIUM] Missing recommended section: '## Examples'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   body_recommended_section
+     Fix:     Consider adding a '## Examples' section. If examples are already 
+inline under instructions, this can be skipped.
+
+  3. [SCHEMA-LOW] Author not specified in metadata
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   author_missing
+     Fix:     Add 'metadata.author' with a person, team, or organization name, 
+or 'Name <email@example.com>' to include a contact address
+
+  4. [SCHEMA-LOW] Description has its trigger at characters 63-70; some 
+harnesses show only the first ~60 characters in their skill list
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   description_trigger
+     Fix:     State when to use the skill within the first 60 characters
+
+
+[Quality Score (4-Dimension Analysis)]
+Skill quality scoring across Correctness (35%), Discoverability (25%), 
+Reliability (25%), and Efficiency (15%)
+
+  Overall: 86.0/100 (Grade: B)
+  Skill Type: guide-only
+
+                            Quality Scores by Skill                             
+┏━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Skill      ┃ Grade ┃ Score ┃ Correctne… ┃ Discover… ┃ Reliabili… ┃ Efficien… ┃
+┡━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━┩
+│ unblur-qu… │   B   │  86.0 │         85 │        80 │         85 │       100 │
+└────────────┴───────┴───────┴────────────┴───────────┴────────────┴───────────┘
+
+[PASS] Validation passed
+
+Summary:
+  • Checks performed: 1
+
+Details:
+  [OK] quality_score: Score: 86.0/100 (Grade: B) (overall_score=86.0, grade=B, 
+skill_type=guide-only)
+Issues:
+  1. [QUALITY-LOW] No examples provided
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add example usage with code blocks
+
+  2. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.author'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'author' under metadata: — Author name or team (under 
+metadata:)
+
+  3. [QUALITY-MEDIUM] SKILL_SPEC recommended field missing: 'metadata.tags'
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_correctness
+     Fix:     Add 'tags' under metadata: — Categorization tags (under metadata:,
+list of 1-5 items)
+
+  4. [QUALITY-MEDIUM] Description uses first/second person
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_discoverability
+     Fix:     Use third person: 'Processes files' not 'I can process'
+
+  5. [QUALITY-LOW] No '## Purpose' section
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_discoverability
+     Fix:     Add purpose section to clarify use cases
+
+  6. [QUALITY-LOW] No prerequisites/requirements documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_reliability
+     Fix:     Document dependencies, API keys, or setup needed
+
+  7. [QUALITY-LOW] No limitations documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Limitations' section with known issues/constraints
+
+  8. [QUALITY-LOW] No troubleshooting section documented
+     File:    /home/runner/work/unblur/unblur/skills/unblur-quiz/SKILL.md
+     Check:   quality_reliability
+     Fix:     Add '## Troubleshooting' with Error/Cause/Solution patterns
+
+
+[FAIL] Changes required
+Tier 1: 36 of 41 checks passed; 1 failed, 4 incomplete, 0 skipped, 9 N/A
+Tier 2: Not run (not requested)
+Tier 3: Not run (not requested)
+Publication eligibility: Incomplete
+
+
+Plugin static evidence
+unblur — failed
+Static evidence does not demonstrate runtime loading or behavior.
+Static evidence was omitted by report bounds; see section counts.
+
+Plugin manifests
+Selected | Manifest | Type | Name | Version
+yes | .claude-plugin/plugin.json | claude_plugin_json | unblur | 1.0.0
+
+Component inventory and support
+Type | Name | Origin | Path | Static support | State | Findings | Declared by | Client view
+Static evidence does not demonstrate runtime loading or behavior.
+Discovery complete: yes
+skill | glossary | packaged | skills/glossary | statically checked | declared | 14 | unknown | unknown
+skill | unblur | packaged | skills/unblur | statically checked | declared | 13 | unknown | unknown
+skill | unblur-help | packaged | skills/unblur-help | statically checked | declared | 12 | unknown | unknown
+skill | unblur-quiz | packaged | skills/unblur-quiz | statically checked | declared | 12 | unknown | unknown
+hook | adapters/claude/hooks/claude-hooks.json | declared | adapters/claude/hooks/claude-hooks.json | statically checked | declared | 3 | unknown | unknown
+rule | AGENTS.md | packaged | rules/AGENTS.md | evaluated | declared | 0 | unknown | unknown
+
+Component counts
+Type | Count
+skill | 4
+rule | 1
+mcp | 0
+hook | 1
+agent | 0
+command | 0
+lsp | 0
+output_style | 0
+monitor | 0
+settings | 0
+
+Dependency state counts
+State | Count
+provided | 0
+referenced | 0
+missing | 0
+external | 0
+unresolved | 0
+
+Dependency resolution
+Kind | Reference | State | Path | Declared by | Reason
+
+MCP declarations and pinning
+Server | Source | Kind | Transport | Pinned | Detail
+
+MCP pinning totals
+Total | Pinned | Unpinned | Not applicable | Ratio
+0 | 0 | 0 | 0 | unknown
+
+Estimated context cost
+Type | Name | Always-on tokens | On-demand tokens | Basis | Not counted
+Static estimate chars_div_4_cjk; claude-code/native; always-on 496; on-demand 1694; lower bound True
+hook adapters/claude/hooks/claude-hooks.json
+Static estimate: tokens are approximated as characters / 4, with each CJK or other full-width character counted as 1 token (chars_div_4_cjk); no tokenizer is run., Always-on, for the harness and load mode shown: skill names and descriptions (Claude Code leaves out disable-model-invocation items), a…
+skill | glossary | 61 | 489 | always-on: frontmatter name + description; on-demand: SKILL.md body | unknown
+skill | unblur | 52 | 496 | always-on: frontmatter name + description; on-demand: SKILL.md body | unknown
+skill | unblur-help | 35 | 340 | always-on: frontmatter name + description; on-demand: SKILL.md body | unknown
+skill | unblur-quiz | 31 | 369 | always-on: frontmatter name + description; on-demand: SKILL.md body | unknown
+rule | AGENTS.md | 317 | 0 | always-on: native loading stages it as a Claude Code user rule | unknown
+hook | adapters/claude/hooks/claude-hooks.json | 0 | 0 | always-on: startup SessionStart and UserPromptSubmit output; on-demand: later SessionStart output | Output of 1 hook handler(s) is produced at run time
+
+Context estimates by harness
+Harness | Load mode | Always-on tokens | On-demand tokens | Lower bound
+claude-code | native | 496 | 1694 | yes
+claude-code | wrapper | 179 | 2011 | no
+codex | native | 496 | 1694 | no
+codex | wrapper | 179 | 2011 | no
+
+Hook static risk
+Event | Hook | Matcher | Handler | Target | Flags
+SessionStart | adapters/claude/hooks/claude-hooks.json#SessionStart[0].hooks[0] | startup|resume|clear|compact | command | node "${CLAUDE_PLUGIN_ROOT}/adapters/claude/hooks/unblur-activate.js" | context_injection
+
+Static component privileges
+Type | Name | Path | Grants | Model | Permission mode | Flags
+skill | glossary | skills/glossary | unknown | unknown | unknown | none
+skill | unblur | skills/unblur | unknown | unknown | unknown | none
+skill | unblur-help | skills/unblur-help | unknown | unknown | unknown | none
+skill | unblur-quiz | skills/unblur-quiz | unknown | unknown | unknown | none
+╭──────────────────────────────────────────────────────────────────────────────╮
+│   ✗ FAIL   Changes required: Tier 1: 1 failed, 4 incomplete  ·  exit 1       │
+│  Tier 1: 36 of 41 checks passed; 1 failed, 4 incomplete, 0 skipped, 9 N/A    │
+│  Tier 2: Not run (not requested)                                             │
+│  Tier 3: Not run (not requested)                                             │
+│  Publication eligibility: Incomplete                                         │
+│                                                                              │
+│  fix     see what to fix above, then rerun                                   │
+│          skillevaluator validate . --tiers 1 --no-block-on-dedup -c -r       │
+│  cli,json,html -o /home/runner/work/_temp/se-out/tier12                      │
+│  --evaluated-source-repository agdal1125/unblur --evaluated-source-revision  │
+│  f31f9bed82ae6a06425e5ce66448117aed2c3b4f                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+      json        
+/home/runner/work/_temp/se-out/tier12/skillevaluator-output-20261210112347.json
+      report      
+/home/runner/work/_temp/se-out/tier12/skillevaluator-output-20261210112347.html
+Error: validation failed
