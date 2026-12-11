@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>unblur cartoon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Gaegu:wght@400;700&family=Caveat+Brush&family=Patrick+Hand&family=Potta+One&family=Yusei+Magic&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=block">
+<style>
+  html, body { margin: 0; background: #fbf6ea; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440"></svg>
+<script src="text.js"></script>
+<script src="kit.js"></script>
+<script src="cast.js"></script>
+<script src="panels.js"></script>
+<script>
+(async () => {
+  const query = new URLSearchParams(location.search);
+  const cut = Number(query.get('cut') || 1), lang = query.get('lang') || 'ko', layer = query.get('layer') || 'all';
+  if (layer === 'words') document.documentElement.style.background = document.body.style.background = 'transparent';
+  document.documentElement.lang = lang;
+  const stage = document.getElementById('stage');
+  for (let pass = 0; pass < 4; pass++) {
+    stage.replaceChildren();
+    renderCut(stage, cut, lang, layer);
+    stage.getBBox();
+    await document.fonts.ready;
+  }
+  document.title = 'ready';
+})();
+</script>
+</body>
+</html>
