@@ -1,0 +1,139 @@
+{
+  "config_file": "none",
+  "harbor": {
+    "environment": {
+      "value": "docker",
+      "source": "CLI"
+    },
+    "environment_kwargs": {
+      "keys": [],
+      "sources": {},
+      "values_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "n_attempts": 5,
+    "stop_on_pass": false,
+    "n_concurrent": 4,
+    "timeout_multiplier": 1.0,
+    "base_image_mode": "disabled",
+    "resources": {
+      "cpus": null,
+      "memory_mb": null,
+      "storage_mb": null
+    },
+    "agent_workdir": null,
+    "custom_dockerfile_mode": "rebase",
+    "runtime_env": {
+      "keys": [],
+      "values_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "jobs_retained": false
+  },
+  "provider": {
+    "name": "anthropic",
+    "model": "claude-opus-5-5"
+  },
+  "judge": {
+    "enabled": true,
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "source": "SKILL_EVAL_LLM_MODEL",
+    "override_applied": false,
+    "reasoning_effort": "medium",
+    "catalog_verification": "verified"
+  },
+  "credential_validation": {
+    "status": "verified",
+    "targets": [
+      {
+        "labels": [
+          "claude-code",
+          "standard grader"
+        ],
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "status": "verified",
+        "detail": "model claude-opus-5-5 is available"
+      }
+    ]
+  },
+  "task_source": "evals_json",
+  "grading": {
+    "mode": "default"
+  },
+  "skill_workspace": {
+    "mode": "isolated"
+  },
+  "copy_repo": false,
+  "repo_context_exclude_paths": [],
+  "agents": {
+    "claude-code": {
+      "agent": "claude-code",
+      "model": "claude-opus-5-5",
+      "source": "CLI"
+    }
+  },
+  "evaluated_source": {
+    "repository": "agdal1125/unblur",
+    "commit": "f31f9bed82ae6a06425e5ce66448117aed2c3b4f"
+  },
+  "baseline_task_tree_digest": "sha256:e82f8fb59faf39e0dcef1a73c1ddf0494a1f7d54fa368a2f3fde35e083ed7943",
+  "baseline": {
+    "mode": "fresh"
+  },
+  "budget": {
+    "limits": {
+      "max_agent_tokens": null,
+      "max_judge_calls": null,
+      "max_attempts_total": null,
+      "max_cost_usd": null
+    },
+    "planned_attempts": 60,
+    "started_attempts": 0,
+    "finished_attempts": 0,
+    "unmeasured_attempts": {
+      "agent_tokens": 0,
+      "judge_calls": 0,
+      "cost_usd": 0
+    },
+    "used": {
+      "agent_tokens": "not measured",
+      "judge_calls": "not measured",
+      "cost_usd": "not measured"
+    },
+    "status": "ok",
+    "partial": false,
+    "exhausted_limit": null,
+    "exhausted_basis": null,
+    "attempts_not_run": 0,
+    "not_run": [],
+    "charge_coverage": {
+      "agent_inference": "user-price-file token pricing; otherwise provider-reported cost; otherwise not measured",
+      "attempts_by_derivation": {
+        "price_file": 0,
+        "provider_reported": 0,
+        "unmeasured": 0
+      },
+      "unmeasured_agent_cost": "not estimated or treated as zero; measured subtotal retained; stops further cost-bounded admission",
+      "judge_inference": "not priced; bounded only by --max-judge-calls when configured",
+      "environment_setup": "not included",
+      "container": "not included",
+      "backend": "not included",
+      "infrastructure": "not included"
+    },
+    "reservation": {
+      "policy": "largest_measured_attempt",
+      "estimate_per_attempt": {
+        "agent_tokens": "not measured",
+        "judge_calls": "not measured",
+        "cost_usd": "not measured"
+      },
+      "in_flight_attempts": 0,
+      "waits": 0,
+      "unestimated_admissions": 0,
+      "calibration_waits": 0,
+      "estimate_denials": 0,
+      "denied_unit_size": 0
+    },
+    "observed_overruns": {}
+  }
+}

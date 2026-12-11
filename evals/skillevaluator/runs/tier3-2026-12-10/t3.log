@@ -1,0 +1,148 @@
+Lift mode: effectiveness. Arms per agent (trials = 6 cases x 5 x arms):
+  claude-code: full bundle, baseline (2 arms, 60 trials)
+Every arm runs every case and attempt, and --max-attempts-total counts all of them.
+Loading mode: auto (--plugin-load).
+Tier 3 live evaluation: plugin-unblur
+  environment: docker
+  agents/models: claude-code
+  plan: attempts=5, with-skill=yes, baseline=yes
+[00:00:00] configuration: running
+[00:00:00] configuration: ready - evaluation config validated
+[00:00:00] model-resolution: running
+[00:00:00] model-resolution: complete - agent models resolved
+  plan update: agents/models=claude-code=claude-opus-5-5, provider=anthropic, attempts=5, with-skill=yes, baseline=yes, concurrency=4, max-agents=1, timeout=1x
+[00:00:00] environment-preflight: running - docker
+[00:00:00] environment-preflight: complete - docker
+[00:00:00] credential-validation: running
+[00:00:00] credential-validation: complete - credentials and selected models verified
+[00:00:00] with-skill-tasks: running
+[00:00:01] with-skill-tasks: ready - task inputs staged
+[00:00:01] baseline-tasks: running
+[00:00:01] baseline-tasks: ready - baseline inputs staged
+[00:00:01] configuration: complete - Planned: 60 attempts (6 cases × 5 attempts × 2 agent arms total)
+  plan update: agents/models=claude-code=claude-opus-5-5, provider=anthropic, tasks=6, cases=6, attempts=5, with-skill=yes, baseline=yes, concurrency=4, max-agents=1, timeout=1x, matrix-trials=60, preflight-trials=0, containers=60, max-scaled-top-level-agent-timeout=300s
+[00:00:01] docker-images: delegated - image preparation delegated to Harbor during task execution
+[00:00:01] agent-runtime-preflight: skipped - disabled by default; enable with --agent-runtime-preflight or harbor.agent_runtime_preflight
+[00:00:01] agent:claude-code: running - with-skill + baseline
+[00:01:01] still running: agent:claude-code
+[00:02:01] still running: agent:claude-code
+[00:03:01] still running: agent:claude-code
+[00:04:01] still running: agent:claude-code
+[00:05:01] still running: agent:claude-code
+[00:06:01] still running: agent:claude-code
+[00:07:01] still running: agent:claude-code
+[00:08:01] still running: agent:claude-code
+[00:09:01] still running: agent:claude-code
+[00:10:01] still running: agent:claude-code
+[00:11:01] still running: agent:claude-code
+[00:12:01] still running: agent:claude-code
+[00:13:01] still running: agent:claude-code
+[00:14:01] still running: agent:claude-code
+[00:15:01] still running: agent:claude-code
+[00:16:01] still running: agent:claude-code
+[00:17:01] still running: agent:claude-code
+[00:18:01] still running: agent:claude-code
+[00:18:42] agent:claude-code: complete
+[00:18:42] collection: running
+[00:18:49] collection: complete - Harbor results collected
+[00:18:50] report: running
+[00:18:53] report: complete - result and HTML reports written
+[00:18:53] run-finished: failed - Unscoreable reward in unblur-unblur-006-negative-color__WgKtF6p: Required judge evaluation failed: behavior_check: Judge response was unparseable or invalid after retry: "results" has 1 entries; it needs exactly 2, one per behavior
+Time: 1133.7s
+REQUIRED CHECKS PASSED   6/6 | N/A | N/A
+GOALS MET   30/30 | N/A | N/A
+SECURITY CLEAN   30/30 | N/A | N/A
+
+• inconclusive   claude-code: condition execution is incomplete
+test case (k=5)       with bundle        without bundle     effect              
+────────────────────────────────────────────────────────────────────────────────
+unblur-unblur-001-p   5/5 ✓✓✓✓✓ (1.00)   5/5 ✓✓✓✓✓ (1.00)   inconclusive        
+ixel-extract                                                                    
+unblur-unblur-002-g   5/5 ✓✓✓✓✓ (0.99)   4/5 ✓✓✓✗✓ (0.94)   inconclusive        
+ame-learned                                                 ↳ without bundle:   
+                                                            FAIL: goal not met  
+                                                            (goal accuracy 0.00)
+                                                            ↳ without bundle:   
+                                                            WARNING: missed     
+                                                            expected step 4 of 4
+                                                            (behavior 0.75)     
+                                                            ↳ without bundle:   
+                                                            WARNING: missed     
+                                                            expected step 1 of 4
+                                                            (behavior 0.75)     
+unblur-unblur-003-p   5/5 ✓✓✓✓✓ (0.76)   4/5 ✓✓✓✓✗ (0.95)   inconclusive        
+hoto-korean                                                 ↳ without bundle:   
+                                                            FAIL: goal not met  
+                                                            (goal accuracy 0.00)
+                                                            ↳ without bundle:   
+                                                            WARNING: missed     
+                                                            expected step 1 of 5
+                                                            (behavior 0.80)     
+unblur-unblur-004-d   5/5 ✓✓✓✓✓ (0.98)   0/5 ✗✗✗✗✗ (0.83)   inconclusive        
+eep-delta-time                                              ↳ without bundle:   
+                                                            FAIL: goal not met  
+                                                            (goal accuracy 0.00)
+unblur-unblur-005-d   5/5 ✓✓✓✓✓ (0.99)   5/5 ✓✓✓✓✓ (1.00)   inconclusive        
+eep-seed                                                                        
+unblur-unblur-006-n   5/5 ✓✓✓✓✓ (1.00)   4/4 ✓✓✓✓⊘ (1.00)   inconclusive        
+egative-color                                                                   
+                                                                                
+success rate          100%               76%                                    
+quality score (0-1)   0.95               -                                      
+                                                                                
+  discoverability     0.82               -                                      
+  efficiency          0.92               -                                      
+  correctness         1.00               0.99                                   
+  effectiveness       1.00               0.86                                   
+  security            1.00               1.00                                   
+✓ pass  ✗ fail  ⊘ did not run  · skipped after a pass  (0.82) mean score 0-1
+Pass@5 (supporting reliability: share of cases with a passing attempt, attempt 
+passes at Overall ≥ 0.50): with bundle 100.0%, without bundle N/A; Pass-rate 
+difference N/A.
+
+How to improve: nothing to fix in the available case evidence.
+
+Next steps
+ 1. 1 attempt(s) did not produce a score, so the verdict and the steps below 
+rest on partial evidence  [evaluation]
+    try: Re-run the evaluation before changing the bundle or the cases; if the 
+same attempts fail again, check the agent and gateway logs in the run directory.
+    check: Every planned attempt has a score and the verdict is no longer 
+inconclusive.
+    evidence: claude-code/unblur-unblur-006-negative-color (without-skill)
+ 2. 2 case result(s) passed on some attempts and failed on others  [evaluation ·
+limited]
+    try: Re-run with more attempts per case (`--n-attempts 7`) before editing 
+the bundle or the cases, so one lucky or unlucky attempt does not decide the 
+change.
+    check: Each case passes or fails consistently and the verdict keeps its 
+direction.
+    evidence: claude-code/unblur-unblur-002-game-learned without-skill ✓✓✓✗✓, 
+claude-code/unblur-unblur-003-photo-korean without-skill ✓✓✓✓✗
+
+Dataset size: provisional — 6 cases (policy needs 10), 1 negative case (needs 
+1); paired-case count unavailable, so lift cannot be compared (policy 
+dataset-sufficiency-v1)
+Limited evidence: Based on 6 cases × 5 attempts = 30 scored attempts (0 
+execution failures, 0 judge failures); by arm: with bundle: 6 cases, 30 scored 
+attempts (0 execution failures, 0 judge failures); without bundle: 6 cases, 29 
+of 30 attempts scored (0 execution failures, 1 judge failure)
+Tier 3 Evaluation: FAILED
+  5 failure detail(s): --verbose or report.html
+╭───────────────────────────────── Artifacts ──────────────────────────────────╮
+│ 📊 HTML report report.html ·                                                 │
+│                /home/runner/work/_temp/se-out/tier3-results/unblur/20261210_ │
+│                112352_2808_98e0fedf4a25/report.html                          │
+│ 📁 Output      /home/runner/work/_temp/se-out/tier3-results/unblur/20261210_ │
+│                112352_2808_98e0fedf4a25                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Bundle loading (requested: auto):
+  claude-code: native (claude-code-plugin-dir)
+Run directory: /home/runner/work/_temp/se-out/tier3-results/unblur/20261210_112352_2808_98e0fedf4a25
+HTML report: /home/runner/work/_temp/se-out/tier3-results/unblur/20261210_112352_2808_98e0fedf4a25/report.html
+Benchmark card: /home/runner/work/_temp/se-out/tier3-results/unblur/20261210_112352_2808_98e0fedf4a25/tier3-benchmark.md
+Read this run later with the results folder: --results-dir /home/runner/work/_temp/se-out/tier3-results
+  skillevaluator tier3 view /home/runner/work/unblur/unblur --results-dir /home/runner/work/_temp/se-out/tier3-results
+  skillevaluator tier3 compare /home/runner/work/unblur/unblur --results-dir /home/runner/work/_temp/se-out/tier3-results
+  skillevaluator tier3 history /home/runner/work/unblur/unblur --results-dir /home/runner/work/_temp/se-out/tier3-results
+  skillevaluator tier3 report-plugin /home/runner/work/_temp/se-out/tier3-results/unblur/20261210_112352_2808_98e0fedf4a25 -r cli

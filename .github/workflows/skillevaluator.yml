@@ -1,0 +1,129 @@
+# Runs SkillEvaluator 1.4.0 on the whole unblur plugin bundle on a GitHub runner,
+# because Tier 3 needs Docker or Linux. It only reads the repository: the log and
+# reports come back as a workflow artifact, and a person commits them.
+#
+# Secrets: ANTHROPIC_API_KEY (required). NVIDIA_API_KEY or OPENAI_API_KEY (optional)
+# turns on Tier 2, which needs an embeddings API that Anthropic does not offer.
+name: SkillEvaluator (all tiers)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [eval/skillevaluator-1.4.0]
+    paths: [.github/workflows/skillevaluator.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skillevaluator-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SE_VERSION: "1.4.0"
+  SE_WHEEL_SHA256: 52b62acc511bd982659f84677392338ef0b05f7092f5dfc3310e90ac07e9f23d
+  MODEL: claude-opus-5-5
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SKILL_EVAL_LLM_PROVIDER: anthropic
+      SKILL_EVAL_LLM_MODEL: claude-opus-5-5
+    steps:
+      - name: Require the Anthropic key
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add the ANTHROPIC_API_KEY repository secret, then re-run this workflow."
+            exit 1
+          fi
+
+      # No token in .git/config: native loading copies the bundle into the agent container.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SkillEvaluator ${{ env.SE_VERSION }} (hash-checked wheel)
+        run: |
+          mkdir -p "$RUNNER_TEMP/se" && cd "$RUNNER_TEMP/se"
+          WHEEL="skillevaluator-${SE_VERSION}-py3-none-any.whl"
+          curl -fsSLO "https://github.com/NVIDIA/SkillEvaluator/releases/download/v${SE_VERSION}/${WHEEL}"
+          echo "${SE_WHEEL_SHA256}  ${WHEEL}" | sha256sum -c -
+          python -m venv venv
+          ./venv/bin/pip install --quiet "./${WHEEL}[all]"
+          echo "$RUNNER_TEMP/se/venv/bin" >> "$GITHUB_PATH"
+          ./venv/bin/skillevaluator --version
+          mkdir -p "$RUNNER_TEMP/se-out"
+          echo "OUT=$RUNNER_TEMP/se-out" >> "$GITHUB_ENV"
+
+      - name: Tier 1 and Tier 2
+        id: tier12
+        continue-on-error: true
+        # Embedding keys stay in this step so they cannot change the Tier 3 agent route.
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          TIERS=1
+          if [ -n "$NVIDIA_API_KEY" ]; then
+            export SKILL_EVAL_EMBEDDING_PROVIDER=nv_build TIERS=1,2
+          elif [ -n "$OPENAI_API_KEY" ]; then
+            export SKILL_EVAL_EMBEDDING_PROVIDER=openai TIERS=1,2
+          else
+            echo "::warning::No NVIDIA_API_KEY or OPENAI_API_KEY secret, so Tier 2 is skipped."
+          fi
+          set -o pipefail
+          skillevaluator validate . --tiers "$TIERS" --no-block-on-dedup -c \
+            -r cli,json,html -o "$OUT/tier12" \
+            --evaluated-source-repository "$GITHUB_REPOSITORY" \
+            --evaluated-source-revision "$GITHUB_SHA" 2>&1 | tee "$OUT/tier12.log"
+
+      - name: Tier 3 readiness
+        run: skillevaluator doctor --env-mode docker -a claude-code
+
+      - name: Tier 3 (6 cases x 5 attempts x 2 arms)
+        run: |
+          set -o pipefail
+          skillevaluator tier3 evaluate-plugin . -a claude-code \
+            --env-mode docker --plugin-load auto \
+            --model "$MODEL" --n-attempts 5 \
+            --evaluated-source-repository "$GITHUB_REPOSITORY" \
+            --evaluated-source-revision "$GITHUB_SHA" \
+            --results-dir "$OUT/tier3-results" --progress plain 2>&1 | tee "$OUT/t3.log"
+
+      - name: Check the output for keys
+        id: scan
+        if: always()
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          test -d "$OUT" || exit 0
+          leaked=0
+          for v in ANTHROPIC_API_KEY NVIDIA_API_KEY OPENAI_API_KEY; do
+            val="${!v}"
+            [ -n "$val" ] || continue
+            if grep -rlF -- "$val" "$OUT"; then
+              echo "::error::The value of $v appears in the files above."
+              leaked=1
+            fi
+          done
+          [ "$leaked" = 0 ] || exit 1
+          echo "Files containing the text sk-ant- (decoy credentials are expected here):"
+          grep -rl "sk-ant-" "$OUT" || echo "(none)"
+          du -sh "$OUT"
+
+      - name: Upload log and reports
+        if: always() && steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillevaluator-${{ github.sha }}
+          path: ${{ env.OUT }}
+          retention-days: 14
+          if-no-files-found: warn

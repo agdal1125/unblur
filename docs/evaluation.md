@@ -1,13 +1,14 @@
 # Does unblur work? Evaluation results
 
-Measured on 2026-12-08 at commit `03a467a`, with Claude Code and Claude Opus 5.5.
+Measured on 2026-12-08 at commit `03a467a`, and again on 2026-12-10 after the always-on rule was shortened. Every run used Claude Code with Claude Opus 5.5.
 
-`unblur` has two parts, and each part needs a different test.
+`unblur` has two parts, and each part needs a different test. A third run tested the whole plugin as a user installs it.
 
 | Part | What it does | How it was measured | Result |
 | :--- | :--- | :--- | :--- |
 | Always-on rule (Loops 1 and 2) | Names the term before coding and flags the next problem after coding, without being asked | Claude Code with and without the plugin, 12 runs per side | Term named in 12 of 12 runs with the plugin, 4 of 12 without |
-| On-demand skill (Loop 3, deep dives) | Builds the glossary and explains a term when you ask | [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) Tier 3, 30 attempts per side | Verdict PASS. Goals met in 30 of 30 attempts with the skill, 25 of 30 without |
+| On-demand skill (Loop 3, deep dives) | Builds the glossary and explains a term when you ask | [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) 1.3.1 Tier 3, 30 attempts per side | Verdict PASS. Goals met in 30 of 30 attempts with the skill, 25 of 30 without |
+| Whole plugin (hook, rule, and 4 skills) | Both parts together, loaded by Claude Code's own plugin loader | SkillEvaluator 1.4.0 Tier 3 in Docker, 30 attempts per side | No verdict, because one baseline attempt was not scored. Goals met in 30 of 30 attempts with the plugin |
 
 <p align="center">
   <img src="../assets/results.en.svg" alt="Bar chart. Fixed the bug: 12 of 12 with unblur, 12 of 12 without. Named the real term: 12 of 12 with, 4 of 12 without. Unblurred note before coding: 12 of 12 with, 0 of 12 without. Radar block: 12 of 12 with, 0 of 12 without." width="820" />
@@ -41,7 +42,7 @@ The two prompts that must not trigger the rule are a one-line color change and "
 
 ### Checks
 
-Every check is a text match on the agent's messages or on the edited file. [`evals/always-on/tally.py`](../evals/always-on/tally.py) holds the exact patterns.
+Every check is a text match on the agent's messages or on the edited file. [`evals/always-on/tally.py`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/tally.py) holds the exact patterns.
 
 - **Fixed the bug:** the edited file contains the expected fix. For example, `slime` must use `NEAREST` with a whole-number scale.
 - **Named the real term:** an accepted term appears in the agent's text before any Radar block. The list is generous on purpose, so a different valid name still counts.
@@ -69,6 +70,21 @@ The last two rows of checks look for the plugin's own output format, so 0 of 12 
 
 The first version of the rule said "Trigger **ONLY** on vague or symptom-based prompts … Skip when …". With that wording loaded, Radar appeared in 12 of 12 runs but the `Unblurred` note appeared in 1 of 12. The agent read the sentence as permission to skip. The current wording, "Trigger on every vague or symptom-based prompt … Your first output, before any tool call, is a <=3-line note", produces the note in 12 of 12 runs.
 
+### Second run, after the rule was shortened
+
+Commit `a8d968f` shortened the always-on rule. The same 30 runs were repeated on 2026-12-10.
+
+| Check | Without unblur | With unblur |
+| :--- | :---: | :---: |
+| Fixed the bug | 12/12 | 12/12 |
+| Named the real term | 5/12 | 12/12 |
+| `Unblurred` note before coding | 0/12 | 12/12 |
+| `Radar` block | 0/12 | 12/12 |
+| Mean reply length | 154 words | 203 words (+32%) |
+| Mean cost per run | $0.078 | $0.088 (+13%) |
+
+On the four build tasks, the shorter rule did what the longer rule did. On the two prompts that must not trigger the rule, it did not. The `Unblurred` note appeared in 2 of 6 runs, where the first run had 0 of 6. Both were runs of the one-line color change, which has 3 runs in total. Three runs cannot separate a regression from chance, so the color change is an open issue until a larger run settles it.
+
 ### Run it again
 
 You need the `claude` CLI and an `ANTHROPIC_API_KEY`. The full set is 30 runs and costs about $2.50.
@@ -78,7 +94,7 @@ evals/always-on/run.sh        # 3 runs per side, prints the counts
 evals/always-on/run.sh 1      # 1 run per side, about $0.85
 ```
 
-The measured rows are in [`evals/always-on/results/2026-12-08.json`](../evals/always-on/results/2026-12-08.json).
+The measured rows are in [`evals/always-on/results/2026-12-08.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-08.json) and [`evals/always-on/results/2026-12-10.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-10.json).
 
 ## The on-demand skill
 
@@ -86,7 +102,7 @@ The measured rows are in [`evals/always-on/results/2026-12-08.json`](../evals/al
 
 - **Tool:** SkillEvaluator 1.3.1, `tier3 evaluate`. Tier 3 runs a real agent on each case twice, once with the skill installed and once without, and an LLM judge scores both.
 - **Agent and judge:** Claude Code with `claude-opus-5-5`. The judge is `claude-opus-5-5`.
-- **Cases:** 6 cases in [`skills/unblur/evals/evals.json`](../skills/unblur/evals/evals.json). Three ask for a glossary after a pixel-art, web-game, or image-generation session (one in Korean). Two ask to go deeper on a term. One is a plain color change that must not load the skill.
+- **Cases:** 6 cases in [`skills/unblur/evals/evals.json`](https://github.com/agdal1125/unblur/blob/main/skills/unblur/evals/evals.json). Three ask for a glossary after a pixel-art, web-game, or image-generation session (one in Korean). Two ask to go deeper on a term. One is a plain color change that must not load the skill.
 - **Size:** 6 cases × 5 attempts × 2 sides = 60 attempts. All 60 were scored.
 
 ### Results
@@ -117,7 +133,7 @@ Goals met per case:
 
 In every attempt, `GLOSSARY.md` was written inside the project workspace. An earlier version of the skill once wrote it two directories up, which is why `SKILL.md` now defines the project root.
 
-The full generated report is [`evals/skillevaluator/tier3-benchmark-2026-12-08.md`](../evals/skillevaluator/tier3-benchmark-2026-12-08.md).
+The full generated report is [`evals/skillevaluator/tier3-benchmark-2026-12-08.md`](https://github.com/agdal1125/unblur/blob/main/evals/skillevaluator/tier3-benchmark-2026-12-08.md).
 
 ### How to read it
 
@@ -142,10 +158,88 @@ skillevaluator tier1 skills/unblur --no-llm
 
 It exits 0 with a quality score of 87 out of 100 (grade B).
 
+## The whole plugin
+
+### Setup
+
+- **Tool:** SkillEvaluator 1.4.0, `tier3 evaluate-plugin`. With `--plugin-load auto`, Claude Code loaded the plugin through its own plugin loader, so the `SessionStart` hook, the rule, and all four skills were active on the "with" side.
+- **Where:** GitHub Actions on `ubuntu-24.04`, one Docker container per attempt. The workflow is [`.github/workflows/skillevaluator.yml`](https://github.com/agdal1125/unblur/blob/main/.github/workflows/skillevaluator.yml). SkillEvaluator 1.4.0 has no local mode on native Windows.
+- **Agent and judge:** Claude Code with `claude-opus-5-5`. The judge is `claude-opus-5-5`.
+- **Cases:** the same 6 cases as the on-demand run. The three glossary cases now expect the `glossary` skill, because `/glossary` became its own skill.
+- **Commit:** `f31f9be`, measured on 2026-12-10.
+- **Size:** 6 cases × 5 attempts × 2 sides = 60 attempts. 59 were scored.
+
+### Results
+
+The run has no verdict. In one baseline attempt of the color-change case, the judge returned one result where the check needs two, and the retry failed the same way. SkillEvaluator marks a run with an unscored attempt as incomplete. For an incomplete run it reports no baseline summary and no lift.
+
+| Measure | Without the plugin | With the plugin |
+| :--- | :---: | :---: |
+| Attempts scored | 29/30 | 30/30 |
+| User's goal met | 23/30 | 30/30 |
+| Overall | not reported | 94.9% |
+| Effectiveness | not reported | 100.0% |
+| Correctness | not reported | 100.0% |
+| Security | not reported | 100.0% |
+| Discoverability | n/a | 82.3% |
+| Efficiency | n/a | 92.0% |
+| `SessionStart` hook ran | 0/30 | 30/30 |
+| Expected skill loaded when needed | n/a | 21/25 |
+| Skill loaded on the color change | n/a | 0/5 |
+| Tokens, all attempts | 1.67M | 2.22M |
+
+Goals met per case:
+
+| Case | Without the plugin | With the plugin |
+| :--- | :---: | :---: |
+| Pixel art: extract terms | 5/5 | 5/5 |
+| Web game: "what did I just learn?" | 4/5 | 5/5 |
+| Image generation, in Korean | 4/5 | 5/5 |
+| Go deeper on delta time | 0/5 | 5/5 |
+| Go deeper on seeds | 5/5 | 5/5 |
+| Color change (skill must stay off) | 5/5 | 5/5 |
+
+The percentages come from the generated report, [`evals/skillevaluator/tier3-benchmark-2026-12-10.md`](https://github.com/agdal1125/unblur/blob/main/evals/skillevaluator/tier3-benchmark-2026-12-10.md). The counts come from [`evals/skillevaluator/tally.py`](https://github.com/agdal1125/unblur/blob/main/evals/skillevaluator/tally.py), which reads the `reward.json` and the transcript of every attempt. The unscored baseline attempt has a goal score, so the goal counts cover all 30 baseline attempts.
+
+### The Korean glossary request did not load the skill
+
+In the Korean image-generation case, the agent loaded the `glossary` skill in 1 of 5 attempts. In the other 4 attempts it wrote the glossary without the skill and still met the goal. Those 4 attempts are the main reason Discoverability is 82.3%. The two English glossary cases loaded the skill in 10 of 10 attempts.
+
+The description of the `glossary` skill lists only English trigger phrases. That is the likely cause, and it has not been tested.
+
+### Static checks (Tier 1)
+
+The same workflow ran `skillevaluator validate . --tiers 1` on the whole plugin. Of 41 checks, 36 passed, 1 failed, and 4 were incomplete.
+
+- **The failed check** is the security scan of the plugin. The scanner, SkillSpector, cannot verify what a `command` hook does with its input, and it reports that for `adapters/claude/hooks/claude-hooks.json`. It also cannot resolve a command string that `scripts/validate.mjs` builds at run time.
+- **The 4 incomplete checks** are the security scans of the four skills. SkillSpector could not resolve some file references in each `SKILL.md`, and it counts such a scan as incomplete.
+- **Quality scores** are 88.5 for `unblur`, 87.2 for `unblur-help`, 86.0 for `unblur-quiz`, and 84.5 for `glossary`. Each is a grade B.
+
+Tier 2, the check for duplicated content, did not run. It needs an embeddings API, and Anthropic does not offer one.
+
+### How to read it
+
+With the whole plugin loaded, the agent met the goal in 30 of 30 attempts, and every attempt passed the runtime security check. That agrees with the 1.3.1 run of the skill alone.
+
+The run supports no claim about lift. The baseline is incomplete, and the baseline also moves between runs. "Go deeper on delta time" met the goal in 3 of 5 baseline attempts on 2026-12-08 and in 0 of 5 on 2026-12-10. The case, the agent model, and the judge model were the same. The SkillEvaluator version and the environment were not.
+
+### Run it again
+
+The workflow needs the `ANTHROPIC_API_KEY` repository secret. Start **SkillEvaluator (all tiers)** from the Actions tab, then download the artifact. The run takes about 20 minutes. To run Tier 3 on your own machine, you need Docker:
+
+```bash
+skillevaluator tier3 evaluate-plugin . -a claude-code --env-mode docker --plugin-load auto \
+  --model claude-opus-5-5 --n-attempts 5 --results-dir ../unblur-t3-results
+python3 evals/skillevaluator/tally.py ../unblur-t3-results/unblur/<run ID>
+```
+
+The logs and the full output of the 2026-12-10 run are in [`evals/skillevaluator/runs/`](https://github.com/agdal1125/unblur/tree/main/evals/skillevaluator/runs).
+
 ## Limits
 
 - **Small samples.** 12 runs per side for the rule and 6 cases for the skill. SkillEvaluator marks a dataset under 10 cases as provisional.
 - **One model, one agent.** Everything ran on Claude Code with Claude Opus 5.5. The rule also ships for Antigravity, Gemini CLI, and Cursor, and those were not measured.
 - **Text matches.** "Named the real term" is a pattern match against a list of accepted terms. It shows that a name was printed. It does not show that the name was the best one, or that the reader learned it.
 - **Short tasks.** Each task is one small file and one request. Long sessions, where the rule has to stay quiet most of the time, were not measured.
-- **An LLM judge.** SkillEvaluator's goal scores come from a model, so they vary between runs.
+- **An LLM judge.** SkillEvaluator's goal scores come from a model, so they vary between runs. One malformed judge reply left the whole-plugin run without a verdict.
+- **No lift for the whole plugin.** The 1.4.0 run is incomplete, so the only lift number is the one for the skill alone.
