@@ -19,7 +19,8 @@
 </p>
 
 <p align="center">
-  <img src="./assets/why-unblur.ko.webp" alt="카페에서 메뉴 이름을 모른 채 주문하는 상황과, AI 코딩에서 용어를 모른 채 결과만 받는 상황을 나란히 비교한 그림" width="820" />
+  <img src="./promo/sns-cartoon/ko/cut-1.jpg" alt="6컷 만화 1: 눈치 빠른 바리스타의 함정. 손님이 '차갑고 달달한 우유 커피'라고만 해도 바리스타가 아이스 바닐라 라떼를 내줍니다." width="49%" />
+  <img src="./promo/sns-cartoon/ko/cut-2.jpg" alt="6컷 만화 2: 요즘 AI도 눈치가 빠릅니다. '점프가 자꾸 씹혀'라는 말을 AI가 속으로 코요테 타임으로 바꾸고 조용히 코드를 고칩니다." width="49%" />
 </p>
 
 ---
@@ -31,6 +32,11 @@
 요즘 AI도 그렇게 일합니다. 두루뭉술한 말을 속으로 전문 용어로 바꾸고, 그 용어대로 작업합니다. <em>"절벽 끝에서 떨어질 때 점프가 자꾸 씹혀"</em>라고 하면 AI는 이 말을 <strong>코요테 타임(Coyote Time)</strong>으로 알아듣고 조용히 코드를 고칩니다. 내 말이 어떤 용어로 바뀌었는지는 나에게 보이지 않습니다.
 
 편해 보이지만 함정이 두 개 있습니다.
+
+<p align="center">
+  <img src="./promo/sns-cartoon/ko/cut-3.jpg" alt="6컷 만화 3: 함정 1, 맞아도 배우지 못합니다. 버그는 고쳐졌지만 이름을 몰라서 다음 날에도 똑같이 두루뭉술하게 부탁합니다." width="49%" />
+  <img src="./promo/sns-cartoon/ko/cut-4.jpg" alt="6컷 만화 4: 함정 2, 틀리면 답답합니다. AI가 뭘로 알아들었는지 보이지 않아서 뭐가 틀렸는지 말할 수 없습니다." width="49%" />
+</p>
 
 ### 함정 1. 맞아도 배우지 못합니다
 
@@ -45,6 +51,11 @@ AI가 제대로 알아들으면 버그는 고쳐집니다. 그런데 내가 아�
 ---
 
 ## unblur는 그 번역을 보여 줍니다
+
+<p align="center">
+  <img src="./promo/sns-cartoon/ko/cut-5.jpg" alt="6컷 만화 5: unblur는 그 번역을 보여 줍니다. 코드를 쓰기 전에 'Unblurred: 말씀하신 건 코요테 타임'이라고 한 줄로 알려 줍니다." width="49%" />
+  <img src="./promo/sns-cartoon/ko/cut-6.jpg" alt="6컷 만화 6: 쓰는 법은 간단합니다. 설치하고 평소처럼 말하고, /glossary로 용어를 저장하고, /unblur-quiz로 복습합니다." width="49%" />
+</p>
 
 `unblur`는 Claude Code, Antigravity, Gemini CLI, Cursor 같은 AI 코딩 도구에 붙이는 플러그인입니다. 켜 두면 AI는 코드를 쓰기 전에, 내 말을 어떤 용어로 알아들었는지 먼저 말합니다.
 

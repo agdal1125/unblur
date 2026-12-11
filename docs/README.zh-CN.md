@@ -23,7 +23,8 @@
 </p>
 
 <p align="center">
-  <img src="../assets/why-unblur.zh-CN.jpg" alt="把在咖啡店不知道饮品名字就点单的情景，和在 AI 编程中不知道术语只拿到结果的情景并排对比的插图" width="820" />
+  <img src="../promo/sns-cartoon/zh/cut-1.jpg" alt="六格漫画 1：太懂事的咖啡师陷阱。顾客只说“来一杯冰的、甜甜的、加牛奶的咖啡”，咖啡师就端来一杯冰香草拿铁。" width="49%" />
+  <img src="../promo/sns-cartoon/zh/cut-2.jpg" alt="六格漫画 2：现在的 AI 也很懂事。它在心里把“跳跃总感觉失灵”换成土狼时间，再悄悄把代码改好。" width="49%" />
 </p>
 
 ---
@@ -35,6 +36,11 @@
 现在的 AI 也是这样干活的。它先在心里把你含糊的说法换成专业术语，再按那个术语去做。你说<em>“刚走下平台边缘时按跳跃总感觉失灵”</em>，AI 就把这句话理解成**土狼时间（Coyote Time）**，然后悄悄把代码改好。你的话被换成了哪个术语，你是看不到的。
 
 看起来很省事，其实有两个陷阱。
+
+<p align="center">
+  <img src="../promo/sns-cartoon/zh/cut-3.jpg" alt="六格漫画 3：陷阱 1，猜对了你也学不到东西。bug 修好了，可是不知道名字，第二天还是只能含糊地描述。" width="49%" />
+  <img src="../promo/sns-cartoon/zh/cut-4.jpg" alt="六格漫画 4：陷阱 2，猜错了你只能干着急。看不到 AI 把你的话理解成了什么，也就说不出哪里不对。" width="49%" />
+</p>
 
 ### 陷阱 1：猜对了，你也学不到东西
 
@@ -49,6 +55,11 @@ AI 理解对了，bug 就修好了。可是你知道的东西和昨天一样多�
 ---
 
 ## `unblur` 把这次翻译摆到你面前
+
+<p align="center">
+  <img src="../promo/sns-cartoon/zh/cut-5.jpg" alt="六格漫画 5：unblur 把这次翻译摆到你面前。写代码之前，先用一行告诉你“Unblurred：你说的正是 Coyote Time（土狼时间）”。" width="49%" />
+  <img src="../promo/sns-cartoon/zh/cut-6.jpg" alt="六格漫画 6：用法很简单。装上之后照常说话，用 /glossary 保存术语，再用 /unblur-quiz 复习。" width="49%" />
+</p>
 
 `unblur` 是一个装在 Claude Code、Antigravity、Gemini CLI、Cursor 等 AI 编程工具上的插件。装上之后，AI 会在写代码之前，先告诉你它把你的话理解成了哪个术语。
 

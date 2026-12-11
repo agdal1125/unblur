@@ -23,7 +23,8 @@
 </p>
 
 <p align="center">
-  <img src="../assets/why-unblur.en.jpg" alt="Side-by-side comic: ordering at a cafe without knowing the drink's name, and getting a fix from an AI coding tool without knowing the term for it" width="820" />
+  <img src="../promo/sns-cartoon/en/cut-1.jpg" alt="Comic panel 1 of 6: The Mind-Reading Barista Trap. A customer asks for 'something cold, sweet, and milky' and the barista serves an iced vanilla latte." width="49%" />
+  <img src="../promo/sns-cartoon/en/cut-2.jpg" alt="Comic panel 2 of 6: Your AI reads minds too. It turns 'jumping feels broken as I walk off a ledge' into coyote time in its head, then quietly edits the code." width="49%" />
 </p>
 
 ---
@@ -35,6 +36,11 @@ The barista at your regular cafe reads minds. You say *"something cold, sweet, a
 AI coding agents work the same way now. They translate your vague words into a technical term in their head, then build to that term. Say *"jumping feels broken right as I walk off a ledge,"* and the agent reads it as **Coyote Time** and quietly edits the code. You never see which term your words became.
 
 That feels convenient. It hides two traps.
+
+<p align="center">
+  <img src="../promo/sns-cartoon/en/cut-3.jpg" alt="Comic panel 3 of 6: Trap 1, a right guess teaches you nothing. The bug is fixed, but with no name for it the next request is just as vague." width="49%" />
+  <img src="../promo/sns-cartoon/en/cut-4.jpg" alt="Comic panel 4 of 6: Trap 2, a wrong guess leaves you stuck. You can't see what the AI heard, so you can't say what is wrong." width="49%" />
+</p>
 
 ### Trap 1. A Right Guess Teaches You Nothing
 
@@ -49,6 +55,11 @@ Both traps have one cause. The translation happens in the agent's head, where yo
 ---
 
 ## `unblur` Shows You the Translation
+
+<p align="center">
+  <img src="../promo/sns-cartoon/en/cut-5.jpg" alt="Comic panel 5 of 6: unblur shows you the translation. Before any code, one line reads 'Unblurred: You're describing Coyote Time'." width="49%" />
+  <img src="../promo/sns-cartoon/en/cut-6.jpg" alt="Comic panel 6 of 6: Using it is simple. Install it and talk as usual, save terms with /glossary, and review them with /unblur-quiz." width="49%" />
+</p>
 
 `unblur` is a plugin for AI coding agents such as Claude Code, Antigravity, Gemini CLI, and Cursor. With it on, the agent says which term it took your words to mean before it writes any code.
 

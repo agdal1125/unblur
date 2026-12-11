@@ -23,7 +23,8 @@
 </p>
 
 <p align="center">
-  <img src="../assets/why-unblur.ja.jpg" alt="カフェでメニュー名を知らないまま注文する場面と、AIコーディングで用語を知らないまま結果だけ受け取る場面を並べて比べたイラスト" width="820" />
+  <img src="../promo/sns-cartoon/ja/cut-1.jpg" alt="6コマ漫画 1：気を利かせすぎるバリスタの罠。「冷たくて甘い、ミルク入りのコーヒー」と言うだけで、バリスタがアイスバニララテを出します。" width="49%" />
+  <img src="../promo/sns-cartoon/ja/cut-2.jpg" alt="6コマ漫画 2：今の AI も察しがいい。「ジャンプが反応しない」という言葉を AI が頭の中でコヨーテタイムに置き換え、黙ってコードを直します。" width="49%" />
 </p>
 
 ---
@@ -35,6 +36,11 @@
 今の AI も同じように働きます。あいまいな言葉を頭の中で専門用語に置き換え、その用語どおりに作業します。<em>「足場の端から落ちた直後にジャンプが反応しない感じ」</em>と伝えると、AI はそれを<strong>コヨーテタイム（Coyote Time）</strong>だと受け取り、黙ってコードを直します。自分の言葉がどの用語に置き換えられたのかは、こちらには見えません。
 
 便利に見えますが、罠が 2 つあります。
+
+<p align="center">
+  <img src="../promo/sns-cartoon/ja/cut-3.jpg" alt="6コマ漫画 3：罠 1、当たっていても何も身につかない。バグは直っても名前を知らないので、次の日も同じようにあいまいに頼みます。" width="49%" />
+  <img src="../promo/sns-cartoon/ja/cut-4.jpg" alt="6コマ漫画 4：罠 2、外れるともどかしい。AI が何だと受け取ったのか見えないので、何が違うのかも伝えられません。" width="49%" />
+</p>
 
 ### 罠 1. 当たっていても、何も身につかない
 
@@ -49,6 +55,11 @@ AI が正しく受け取れば、バグは直ります。けれど、自分の�
 ---
 
 ## `unblur` はその翻訳を見せます
+
+<p align="center">
+  <img src="../promo/sns-cartoon/ja/cut-5.jpg" alt="6コマ漫画 5：unblur はその翻訳を見せます。コードを書く前に「Unblurred: それは Coyote Time（コヨーテタイム）」と 1 行で伝えます。" width="49%" />
+  <img src="../promo/sns-cartoon/ja/cut-6.jpg" alt="6コマ漫画 6：使い方はかんたん。入れたらいつもどおり話し、/glossary で用語を保存し、/unblur-quiz でおさらいします。" width="49%" />
+</p>
 
 `unblur` は、Claude Code・Antigravity・Gemini CLI・Cursor などの AI コーディングツールに追加するプラグインです。入れておくと、AI はコードを書く前に、あなたの言葉をどの用語として受け取ったのかを先に伝えます。
 
