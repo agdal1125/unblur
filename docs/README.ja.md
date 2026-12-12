@@ -273,6 +273,17 @@ Jump Buffering についてもっと詳しく教えて（go deeper on Jump Buffe
 - **表示レベルの切り替え・一時停止:** `/unblur lite`（Loop 1のみ） · `/unblur full`（標準） · `/unblur deep`（トレードオフ一言追加） · `/unblur off`（このセッション中は停止）
 - **定着クイズ・コマンド一覧:** `/unblur-quiz`（`GLOSSARY.md` から3問のコード紐づけクイズ） · `/unblur-help`（コマンド一覧＆登録済み用語数）
 
+### 4. 入力欄の上の HUD とグローバル用語集 (Claude Code)
+Claude Code では、入力欄のすぐ上に 1 行のバンドが表示されます。
+```text
+unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
+```
+- **Save N new:** 直前の回答で示された用語のうち、まだ保存していないものがあると表示されます。押すと `/glossary` が実行されます。
+- **グローバル用語集:** `/glossary` はプロジェクトの `GLOSSARY.md` に加えて `~/.claude/unblur/GLOSSARY.md` にも記録します。フォルダなしで始めたセッションの用語も残り、別のプロジェクトで同じ説明を繰り返しません。
+- **`/unblur-panel`:** 用語一覧、Radar が予告した用語、復習状況、トークン使用量をパネルで開きます。用語を押すと詳細カードが開き、そこからプロンプトキーワードを入力欄に入れられます。
+- **定着の追跡:** クイズの結果と、プロンプトでその用語を自分で使った回数を `~/.claude/unblur/review.tsv` に追記し、用語を ○ 新規 → ◐ 復習中 → ● 定着 と表示します。
+- **トークン数は推定値です。** 毎リクエストに載るルールブロック、Unblurred / Radar ノート、スキル実行分を概算した値です。
+
 ---
 
 ## なぜ2層に分かれているのか？

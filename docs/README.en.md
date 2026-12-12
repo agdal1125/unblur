@@ -273,6 +273,17 @@ It anchors a tight breakdown straight to the relevant lines in your code—what 
 - **Dial detail up, down, or mute:** `/unblur lite` (Loop 1 only) · `/unblur full` (default) · `/unblur deep` (inline tradeoff cues) · `/unblur off` (pause for this session)
 - **Recall & quick reference:** `/unblur-quiz` (3 code-anchored recall questions from your `GLOSSARY.md`) · `/unblur-help` (commands & unlocked term count)
 
+### 4. The HUD above the prompt and the global glossary (Claude Code)
+In Claude Code, a one-line band sits right above the prompt box.
+```text
+unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
+```
+- **Save N new:** Appears when the last answer named terms you have not saved yet. Pressing it runs `/glossary`.
+- **Global glossary:** `/glossary` writes the project's `GLOSSARY.md` and also `~/.claude/unblur/GLOSSARY.md`. Terms from a session with no folder are kept, and other projects stop re-explaining them.
+- **`/unblur-panel`:** Opens a pane with your terms, the terms Radar flagged, review status, and token usage. Press a term to open its card, then put its prompt keyword into the prompt box from there.
+- **Adoption tracking:** Quiz results and each time you type a term in a prompt are appended to `~/.claude/unblur/review.tsv`. Terms move from ○ new to ◐ reviewing to ● settled.
+- **Token figures are estimates.** They approximate the rule block sent with every request, the Unblurred and Radar notes, and skill runs.
+
 ---
 
 ## Why Two Layers? (Whisper in Your Ear + Pocket Notebook)

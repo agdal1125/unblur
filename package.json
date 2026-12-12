@@ -1,6 +1,6 @@
 {
   "name": "unblur",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn vague AI prompts into real domain fluency — pick up the right vocabulary while you build, with zero lectures or slowdown.",
   "license": "MIT",
   "repository": {
@@ -23,7 +23,8 @@
   ],
   "scripts": {
     "test": "node scripts/validate.mjs",
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "test:hud": "claude plugin validate . && claude plugin test ."
   },
   "engines": {
     "node": ">=18"

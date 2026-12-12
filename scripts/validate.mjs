@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -315,19 +315,30 @@ if (!existsSync(hookScriptPath)) {
         `${template}| Game Feel | **Coyote Time** | "jump eaten" | grace window | "add coyote time" | \`src/jump.ts\` |
 `
       );
+      const globalTemplate = readFileSync(resolve(ROOT, "skills/glossary/assets/GLOSSARY.global.template.md"), "utf8");
+      mkdirSync(resolve(ledgerDir, ".claude/unblur"), { recursive: true });
+      writeFileSync(
+        resolve(ledgerDir, ".claude/unblur/GLOSSARY.md"),
+        `${globalTemplate}| Cinematography | **Veiling Glare** | "glare" | haze keywords | "veiling glare" | | (no project) |
+| Game Feel | **coyote time** | "dup" | dup | "dup" | | arcade |
+`
+      );
       const runLedger = spawnSync(process.execPath, [hookScriptPath], {
         encoding: "utf8",
-        env: { ...defaultEnv, CLAUDE_PROJECT_DIR: ledgerDir },
+        env: { ...defaultEnv, CLAUDE_PROJECT_DIR: ledgerDir, HOME: ledgerDir, USERPROFILE: ledgerDir },
       });
       rmSync(ledgerDir, { recursive: true, force: true });
       let ledgerCtx = "";
       try {
         ledgerCtx = JSON.parse(runLedger.stdout).hookSpecificOutput.additionalContext;
       } catch {}
-      if (!ledgerCtx.endsWith("check): Coyote Time.")) {
-        fail("Claude SessionStart Hook", "Known terms from GLOSSARY.md were not injected as exactly `Coyote Time`");
+      if (!ledgerCtx.endsWith("check): Veiling Glare, Coyote Time.")) {
+        fail(
+          "Claude SessionStart Hook",
+          "Known terms from the global and project ledgers were not injected as exactly `Veiling Glare, Coyote Time`"
+        );
       } else {
-        pass("Claude SessionStart Hook", "Valid SessionStart JSON + off silence + GLOSSARY.md known-term injection verified");
+        pass("Claude SessionStart Hook", "Valid SessionStart JSON + off silence + project and global known-term injection verified");
       }
     }
   }
@@ -455,6 +466,25 @@ if (agyCheck.error && agyCheck.error.code === "ENOENT") {
       );
     }
   }
+}
+
+// 10. Claude Code HUD Gate (hooks module, type contract, global ledger template)
+const claudeHooks = readJson("adapters/claude/hooks/claude-hooks.json");
+const hudModules = Array.isArray(claudeHooks?.modules) ? claudeHooks.modules : [];
+const hudMissing = [
+  ...hudModules.map((rel) => `adapters/claude/hooks/${rel.replace(/^\.\//, "")}`),
+  typeof claudeManifest?.types === "string" ? claudeManifest.types.replace(/^\.\//, "") : "(plugin.json types)",
+  "skills/glossary/assets/GLOSSARY.global.template.md",
+].filter((rel) => !existsSync(resolve(ROOT, rel)));
+
+if (hudModules.length !== 1) {
+  fail("Claude HUD", `claude-hooks.json must name exactly one hooks module, got ${hudModules.length}`);
+} else if (!claudeHooks?.hooks?.SessionStart) {
+  fail("Claude HUD", "claude-hooks.json lost its SessionStart command hook; the HUD must not replace it");
+} else if (hudMissing.length > 0) {
+  fail("Claude HUD", `Missing: ${hudMissing.join(", ")}`);
+} else {
+  pass("Claude HUD", `Hooks module ${hudModules[0]} beside the SessionStart hook; run \`npm run test:hud\` for its tests`);
 }
 
 console.log(`\nSummary: ${checks.filter((c) => c.ok).length} passed, ${errors.length} failed, ${warnings.length} warning(s).\n`);

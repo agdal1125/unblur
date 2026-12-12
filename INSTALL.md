@@ -26,6 +26,8 @@ Install directly from the built-in marketplace manifest (no manual `CLAUDE.md` c
 
 Set a default intensity level via environment variable if desired (`UNBLUR_LEVEL=lite|full|deep|off`), or switch on the fly with `/unblur lite|full|deep|off`.
 
+The plugin also loads a HUD (a hooks module, [`adapters/claude/hooks/hud/register.tsx`](./adapters/claude/hooks/hud/register.tsx)): a band above the prompt and the `/unblur-panel` pane. It reads the project `GLOSSARY.md`, the global ledger `~/.claude/unblur/GLOSSARY.md` and the review log `~/.claude/unblur/review.tsv`, and appends `used` and `radar` events to that log. The hooks-module API is early access; if your Claude Code build does not load it, the rest of Unblur works as before without the HUD.
+
 *Fallback (without plugin hooks):* Append [`adapters/claude/CLAUDE.snippet.md`](./adapters/claude/CLAUDE.snippet.md) to `~/.claude/CLAUDE.md` or your project's `CLAUDE.md`.
 
 ---

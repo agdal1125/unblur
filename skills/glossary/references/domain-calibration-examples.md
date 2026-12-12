@@ -56,6 +56,14 @@ Use these examples to calibrate **specificity** during the Unblurred note, the R
 | "Loading all my instructions upfront makes the model forget rules" | **Context Rot & Progressive Disclosure** | `"Split always-on micro-rules from progressively disclosed SKILL.md docs"` | *Prompt Caching Prefix Invalidation*, *Lost-in-the-Middle* |
 | "Model keeps returning broken JSON that crashes my parser" | **Constrained Decoding / Structured Outputs** | `"Enforce responseJsonSchema constrained decoding on the model call"` | *Schema Union Complexity Limits*, *Semantic Validation* |
 
+## 7. Generative Image & Cinematography Prompting
+
+| Novice Symptom / Prompt | Canonical Domain Term | Next-Time Prompt Keyword | Common Radar Bottlenecks |
+| :--- | :--- | :--- | :--- |
+| "I want that blinding look when the hero stares at the sky" | **Veiling Glare** | `"veiling glare, washed-out contrast, sun just out of frame"` | *Dynamic Range Clipping*, *Catchlight* |
+| "Bright spots should glow like old film, not look digital" | **Halation** | `"halation around highlights, 35mm film still"` | *Bloom vs. Halation*, *Film Stock Emulation* |
+| "The face looks flat even though the scene is sunny" | **Hard Light / Lighting Ratio** | `"harsh direct midday sun, hard shadows, high lighting ratio"` | *Blown Highlights*, *Fill Light Spill* |
+
 ---
 
 ## Anti-Patterns (Never Put These in Loop 3)

@@ -273,6 +273,17 @@ npx skills add agdal1125/unblur
 - **随时调节提示强度或静音：** `/unblur lite`（只做动手前点名） · `/unblur full`（默认） · `/unblur deep`（顺带附一句方案权衡） · `/unblur off`（本次会话暂停）
 - **自测复习与命令速查：** `/unblur-quiz`（基于你的 `GLOSSARY.md` 出 3 道代码题） · `/unblur-help`（命令速查表与已解锁词数）
 
+### 4. 输入框上方的 HUD 与全局术语表 (Claude Code)
+在 Claude Code 中，输入框正上方会显示一行状态条。
+```text
+unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
+```
+- **Save N new:** 上一条回答点出的术语中若有尚未保存的，就会出现。点击即运行 `/glossary`。
+- **全局术语表:** `/glossary` 除了写入项目的 `GLOSSARY.md`，还会写入 `~/.claude/unblur/GLOSSARY.md`。没有文件夹的会话里学到的术语也会保留，其他项目不再重复解释。
+- **`/unblur-panel`:** 打开面板，查看术语列表、Radar 预告的术语、复习状态和 token 用量。点击术语会打开详情卡片，可在其中把提示词关键词填入输入框。
+- **掌握度追踪:** 测验结果和你在提示词中亲自使用该术语的次数会追加到 `~/.claude/unblur/review.tsv`，术语依次标记为 ○ 新解锁 → ◐ 复习中 → ● 已掌握。
+- **token 数字是估算值。** 它估算的是每次请求附带的规则块、Unblurred / Radar 注释以及技能运行的用量。
+
 ---
 
 ## 为什么拆成两层？

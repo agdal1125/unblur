@@ -268,7 +268,18 @@ npx skills add agdal1125/unblur
 | "끝에서 떨어질 때 점프가 씹혀요" | `PlayerController.ts`에 100ms 유예 타이머 추가 | **Coyote Time (코요테 타임)** | `"점프 컨트롤러에 100ms coyote time 넣어줘"` |
 
 - 단어장에 있는 용어는 다시 설명하지 않습니다.
-- `/glossary`를 직접 실행하기 전에는 어떤 파일도 만들거나 고치지 않습니다.
+- `/glossary`를 직접 실행하기 전에는 프로젝트 폴더의 어떤 파일도 만들거나 고치지 않습니다. (Claude Code의 HUD는 복습 기록만 홈 폴더의 `~/.claude/unblur/review.tsv`에 남깁니다.)
+
+### 4. 입력창 위 HUD와 전역 용어집 (Claude Code)
+Claude Code에서는 입력창 바로 위에 한 줄짜리 밴드가 붙습니다.
+```text
+unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
+```
+- **Save N new:** 방금 답변에서 짚어준 용어 중 아직 저장하지 않은 것이 있으면 나타납니다. 누르면 `/glossary`가 실행됩니다.
+- **전역 용어집:** `/glossary`는 프로젝트의 `GLOSSARY.md`와 함께 `~/.claude/unblur/GLOSSARY.md`에도 기록합니다. 폴더 없이 시작한 세션에서 배운 용어도 남고, 다른 프로젝트에서 같은 설명을 반복하지 않습니다.
+- **`/unblur-panel`:** 용어 목록, Radar가 예고한 용어, 복습 상태, 토큰 사용량을 패널로 엽니다. 용어를 누르면 상세 카드가 열리고, 거기서 프롬프트 키워드를 입력창에 바로 넣을 수 있습니다.
+- **정착 추적:** 퀴즈 결과와 내가 프롬프트에 그 용어를 직접 쓴 횟수를 `~/.claude/unblur/review.tsv`에 쌓아, 용어를 ○ 새로 풀림 → ◐ 복습 중 → ● 정착으로 표시합니다.
+- **토큰 수치는 추정치입니다.** 매 요청에 실리는 규칙 블록, Unblurred/Radar 노트, 스킬 실행분을 어림한 값입니다.
 
 ---
 

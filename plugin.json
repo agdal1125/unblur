@@ -1,7 +1,7 @@
 {
   "name": "unblur",
   "displayName": "Unblur",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn vague prompts into sharp fluency: build at full speed while passively picking up the real vocabulary of any domain.",
   "author": {
     "name": "unblur contributors"

@@ -7,14 +7,14 @@ description: >-
 argument-hint: "[lite|full|deep|off]"
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Unblur — Levels & Deep Dive
 
 Reply in the user's language, keeping canonical English terms. Keep the **Zero-lecture**, **Evidence-bound**, and **Momentum first** constraints.
 
-**Project root** means the git repository root, or the current working directory when there is no repository. Read and write `GLOSSARY.md` only there, never in a parent directory.
+**Project root** means the git repository root, or the current working directory when there is no repository. Read and write the project `GLOSSARY.md` only there, never in a parent directory. The **global ledger** `~/.claude/unblur/GLOSSARY.md` collects the terms of every project and session.
 
 ## Levels (`/unblur [lite|full|deep|off]`)
 
