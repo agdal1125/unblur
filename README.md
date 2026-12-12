@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/지원%20도구-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <320 tokens" src="https://img.shields.io/badge/상시%20부담-%3C320%20토큰-22c55e" />
+  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/상시%20부담-%3C210%20토큰-22c55e" />
 </p>
 
 <p align="center">
@@ -189,6 +189,7 @@ AI가 제대로 알아들으면 버그는 고쳐집니다. 그런데 내가 아�
 - **플러그인 전체로도 목표를 모두 달성했습니다.** SkillEvaluator 1.4.0으로 훅, 상시 규칙, 스킬 4개를 모두 실은 상태를 Docker에서 60회 돌렸습니다. 켠 쪽은 30회 모두 사용자 목표를 달성했고, 끈 쪽은 30회 중 23회였습니다.
 - **이 실행에는 판정이 없습니다.** 끈 쪽 1회를 판정 모델이 채점하지 못했습니다. SkillEvaluator는 그런 실행을 미완료로 처리하고 향상 폭을 계산하지 않습니다.
 - **고칠 점도 하나 나왔습니다.** 한국어로 용어 정리를 요청한 사례에서 `glossary` 스킬이 5회 중 1회만 켜졌습니다. 목표는 5회 모두 달성했습니다.
+- **2026-12-12에 규칙을 한 번 더 줄였습니다.** 약 317토큰에서 약 200토큰으로 줄인 뒤 두 규칙을 18회씩 돌렸습니다. 버그 수정, 진짜 용어 안내, 작업 전 안내, Radar 모두 양쪽이 12/12로 같았습니다.
 
 표본은 작습니다. 그래프는 한쪽당 12회, SkillEvaluator는 사례 6개, 모델은 1종입니다. 측정 방법, 사례, 한계, 다시 돌리는 명령은 [docs/evaluation.md](./docs/evaluation.md)(영문)에 있습니다.
 
@@ -250,14 +251,15 @@ npx skills add agdal1125/unblur
 
 | 명령 | 하는 일 |
 | :--- | :--- |
-| `/glossary` | 이번 세션에서 배운 용어를 표로 정리하고 `GLOSSARY.md`에 저장합니다. |
+| `/glossary` | 이번 세션에서 배운 용어를 표로 정리하고 프로젝트의 `GLOSSARY.md`와 전역 단어장 `~/.claude/unblur/GLOSSARY.md`에 저장합니다. |
 | `OOO 더 깊이 설명해줘` | 내 코드의 해당 줄을 짚어 왜 필요한지, 대안은 무엇인지, 무엇을 검색하면 되는지 알려줍니다. |
 | `/unblur lite` | 작업 전 용어 안내만 받습니다. |
 | `/unblur full` | 기본값입니다. 작업 전 안내와 작업 후 Radar를 모두 받습니다. |
 | `/unblur deep` | 기본값에 장단점 한 줄이 추가됩니다. |
 | `/unblur off` | 이번 세션 동안 끕니다. |
-| `/unblur-quiz` | `GLOSSARY.md`에서 3문제를 내 복습시켜 줍니다. |
+| `/unblur-quiz` | 단어장에서 복습할 때가 된 용어 위주로 3문제를 내고, 결과를 복습 기록에 남깁니다. |
 | `/unblur-help` | 명령어 요약과 저장된 용어 수를 보여줍니다. |
+| `/unblur-panel` | (Claude Code) 용어, Radar가 예고한 용어, 복습 상태, 토큰 사용량을 패널로 엽니다. |
 
 ### 3. 단어장 `GLOSSARY.md`
 
@@ -289,10 +291,11 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 
 | 층 | 파일 | 언제 읽히나 | 토큰 부담 |
 | :--- | :--- | :--- | :--- |
-| **1층: 상시 규칙** | `rules/AGENTS.md` (도구별 사본은 `adapters/`) | 매 세션 | 320 토큰 미만 |
+| **1층: 상시 규칙** | `rules/AGENTS.md` (도구별 사본은 `adapters/`) | 매 세션 | 210 토큰 미만 |
 | **2층: 스킬** | `skills/` 아래 4개 (`unblur`, `glossary`, `unblur-quiz`, `unblur-help`) | 명령을 부를 때만 | 평소에는 한두 줄짜리 설명만 |
+| **HUD (Claude Code 전용)** | `adapters/claude/hooks/hud/` | 세션 내내, 내 컴퓨터에서 | 0 (모델을 부르지 않는 로컬 코드) |
 
-Claude Code에서는 세션 시작 훅이 `GLOSSARY.md`의 용어 이름만 뽑아 함께 넣어 줍니다. AI가 매번 단어장 파일 전체를 다시 읽지 않아도 됩니다.
+Claude Code에서는 세션 시작 훅이 프로젝트 `GLOSSARY.md`와 전역 단어장의 용어 이름만 뽑아 함께 넣어 줍니다. AI가 매번 단어장 파일 전체를 다시 읽지 않아도 됩니다.
 
 ---
 
@@ -309,6 +312,12 @@ Node.js 18 이상만 있으면 됩니다. 규칙 크기, 도구별 사본 일치
 
 ```bash
 node scripts/validate.mjs
+```
+
+HUD의 테스트는 `claude` CLI가 있을 때 따로 돌립니다.
+
+```bash
+npm run test:hud
 ```
 
 효과 측정을 다시 돌려 보려면 [docs/evaluation.md](./docs/evaluation.md)를 참고하세요. 사례는 [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on)와 [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals)에 있습니다.

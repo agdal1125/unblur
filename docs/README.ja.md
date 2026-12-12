@@ -19,7 +19,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/対応ツール-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <320 tokens" src="https://img.shields.io/badge/常駐負荷-%3C320%20トークン-22c55e" />
+  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/常駐負荷-%3C210%20トークン-22c55e" />
 </p>
 
 <p align="center">
@@ -193,6 +193,7 @@ AI が正しく受け取れば、バグは直ります。けれど、自分の�
 - **プラグイン全体でも、すべての目的を達成しました。** SkillEvaluator 1.4.0 で、フック・常駐ルール・4 つのスキルをすべて読み込んだ状態を Docker で 60 回実行しました。プラグインありは 30 回すべてでユーザーの目的を達成し、なしは 30 回中 23 回でした。
 - **この実行には判定がありません。** プラグインなしの 1 回を、判定モデルが採点できませんでした。SkillEvaluator はそのような実行を未完了として扱い、向上幅を出しません。
 - **直す点も 1 つ見つかりました。** 韓国語で用語の整理を頼むケースでは、`glossary` スキルが 5 回中 1 回しか起動しませんでした。目的は 5 回とも達成しています。
+- **2026-12-12 にルールをもう一度短くしました。** 約 317 トークンから約 200 トークンに減らし、両方のルールを 18 回ずつ実行しました。バグ修正、本当の用語の提示、作業前のメモ、Radar はどちらも 12/12 で同じでした。
 
 サンプルは小さめです。グラフは片側 12 回、SkillEvaluator は 6 ケース、モデルは 1 種類です。測定方法・ケース・限界・再実行コマンドは [docs/evaluation.md](./evaluation.md)（英語）にあります。
 
@@ -291,7 +292,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 知らない言葉なのに「単語を教えてくれる機能を開いて」と自分から呼ぶのは無理があります。だから `unblur` は2層にしました。
 
 ```text
-1層目 · そっと耳打ちしてくれる相棒（320トークン未満）
+1層目 · そっと耳打ちしてくれる相棒（210トークン未満）
 └── rules/AGENTS.md（+ Gemini / Cursor / CLAUDE.md アダプター）
     普段は静かに待機し、表現がふわっとしている時だけ2〜3行で名前を教えてくれます。
 
@@ -300,6 +301,9 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 ├── skills/glossary/SKILL.md     → /glossary 専用コマンド
 ├── skills/unblur-quiz/SKILL.md  → /unblur-quiz 自分のコードに基づく3問クイズ
 └── skills/unblur-help/SKILL.md  → /unblur-help コマンド一覧＆状態確認
+
+Claude Code 専用 · HUD（モデルのトークンは 0）
+└── adapters/claude/hooks/hud/   → 入力欄の上のバンドと /unblur-panel。モデルを呼ばないローカルコード
 ```
 
 ---
@@ -313,10 +317,16 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 
 ## 検証とコントリビュート
 
-外部ライブラリは不要です。Node.js 18+ があれば、マニフェスト・`<320` トークン上限・アダプター同期・4言語ドキュメントのリンク・`agy plugin validate --strict` を一括チェックできます。
+外部ライブラリは不要です。Node.js 18+ があれば、マニフェスト・`<210` トークン上限・アダプター同期・4言語ドキュメントのリンク・`agy plugin validate --strict` を一括チェックできます。
 
 ```bash
 node scripts/validate.mjs
+```
+
+HUD のテストは `claude` CLI がある環境で別に実行します。
+
+```bash
+npm run test:hud
 ```
 
 効果測定を自分で再実行するには [docs/evaluation.md](./evaluation.md) を参照してください。ケースは [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on) と [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals) にあります。

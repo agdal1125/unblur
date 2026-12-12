@@ -19,7 +19,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/支持工具-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <320 tokens" src="https://img.shields.io/badge/常驻开销-%3C320%20tokens-22c55e" />
+  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/常驻开销-%3C210%20tokens-22c55e" />
 </p>
 
 <p align="center">
@@ -193,6 +193,7 @@ AI 理解对了，bug 就修好了。可是你知道的东西和昨天一样多�
 - **整个插件也达成了全部目标。** 用 SkillEvaluator 1.4.0 把钩子、常驻规则和 4 个技能一起加载，在 Docker 中运行了 60 次。开启插件的 30 次全部达成了用户目标，关闭时是 30 次里 23 次。
 - **这次运行没有结论。** 关闭插件的一次运行，评判模型没能打分。SkillEvaluator 把这样的运行记为未完成，也不给出提升幅度。
 - **也发现了一处要改的地方。** 用韩语要求整理术语的用例里，`glossary` 技能 5 次只加载了 1 次。5 次都达成了目标。
+- **2026-12-12 又把规则缩短了一次。** 从约 317 token 缩到约 200 token，两条规则各运行 18 次。修好 bug、点出真正的术语、动手前的提示、Radar，两边都是 12/12。
 
 样本量不大：图表每组 12 次，SkillEvaluator 6 个用例，只测了一个模型。测量方法、用例、局限和复现命令见 [docs/evaluation.md](./evaluation.md)（英文）。
 
@@ -291,7 +292,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 你不可能在连“土狼时间”存在都不知道的时候，主动去点开一个“术语科普插件”。所以 `unblur` 把它拆成了轻轻的两层：
 
 ```text
-第一层 · 轻声提点的搭档（<320 tokens）
+第一层 · 轻声提点的搭档（<210 tokens）
 └── rules/AGENTS.md（以及 Gemini / Cursor / CLAUDE.md 适配）
     平时静静待命，只有听到模糊描述时才用 2–3 行点出真名。
 
@@ -300,6 +301,9 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 ├── skills/glossary/SKILL.md     → /glossary 专用指令
 ├── skills/unblur-quiz/SKILL.md  → /unblur-quiz 基于项目代码的 3 题速测
 └── skills/unblur-help/SKILL.md  → /unblur-help 命令速查与词库状态
+
+仅 Claude Code · HUD（模型 token 为 0）
+└── adapters/claude/hooks/hud/   → 输入框上方的状态条和 /unblur-panel；不调用模型的本地代码
 ```
 
 ---
@@ -313,10 +317,16 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 
 ## 校验与参与贡献
 
-零第三方运行依赖。装有 Node.js 18+ 即可一键检查配置文件、`<320` token 预算、各平台规则同步、四国语言文档链接以及 `agy plugin validate --strict`：
+零第三方运行依赖。装有 Node.js 18+ 即可一键检查配置文件、`<210` token 预算、各平台规则同步、四国语言文档链接以及 `agy plugin validate --strict`：
 
 ```bash
 node scripts/validate.mjs
+```
+
+HUD 的测试需要 `claude` CLI，单独运行：
+
+```bash
+npm run test:hud
 ```
 
 想自己复现效果测量，请看 [docs/evaluation.md](./evaluation.md)。用例放在 [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on) 和 [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals)。

@@ -19,7 +19,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/Works%20With-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <320 tokens" src="https://img.shields.io/badge/Rule%20Overhead-%3C320%20tokens-22c55e" />
+  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/Rule%20Overhead-%3C210%20tokens-22c55e" />
 </p>
 
 <p align="center">
@@ -193,6 +193,7 @@ The verdict is **PASS**. To be plain about it: current models already do well wh
 - **The whole plugin met every goal.** SkillEvaluator 1.4.0 ran the hook, the rule, and all four skills together for 60 attempts in Docker. The agent met the user's goal in 30 of 30 attempts with the plugin and in 23 of 30 without.
 - **That run has no verdict.** The judge model failed to score one attempt without the plugin. SkillEvaluator marks such a run as incomplete and reports no lift.
 - **One thing to fix.** In the Korean glossary case, the `glossary` skill loaded in 1 of 5 attempts. The agent still met the goal in all 5.
+- **The rule was shortened once more on 2026-12-12.** It went from about 317 to about 200 tokens, and both rules ran 18 times each. Fixes, the real term, the note before coding, and Radar were 12 of 12 on both sides.
 
 The sample is small: 12 runs per side for the chart, 6 cases for SkillEvaluator, and one model. Method, cases, limits, and the commands to run everything again are in [docs/evaluation.md](./evaluation.md).
 
@@ -291,7 +292,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 You can't ask a tool to *"name the concept I don't know"* when you don't even realize there's a concept to name. So `unblur` splits the job cleanly:
 
 ```text
-Layer 1 · A Whisper in Your Ear (<320 tokens)
+Layer 1 · A Whisper in Your Ear (<210 tokens)
 └── rules/AGENTS.md (+ Gemini / Cursor / CLAUDE.md adapters)
     Always on, feather-light. Speaks up for 2–3 lines only when a prompt is blurry.
 
@@ -300,6 +301,9 @@ Layer 2 · A Pocket Notebook (0 baseline tokens)
 ├── skills/glossary/SKILL.md     → Dedicated /glossary command
 ├── skills/unblur-quiz/SKILL.md  → 3-question recall quiz from your GLOSSARY.md
 └── skills/unblur-help/SKILL.md  → Quick command cheat sheet & term count
+
+Claude Code only · HUD (0 model tokens)
+└── adapters/claude/hooks/hud/   → Band above the prompt and /unblur-panel; local code that never calls the model
 ```
 
 ---
@@ -313,10 +317,16 @@ Layer 2 · A Pocket Notebook (0 baseline tokens)
 
 ## Validation & Contributing
 
-Zero runtime dependencies. With Node.js 18+, verify manifests, the `<320`-token budget, adapter sync, relative links across all four READMEs, and `agy plugin validate --strict`:
+Zero runtime dependencies. With Node.js 18+, verify manifests, the `<210`-token budget, adapter sync, relative links across all four READMEs, and `agy plugin validate --strict`:
 
 ```bash
 node scripts/validate.mjs
+```
+
+The HUD has its own tests, which need the `claude` CLI:
+
+```bash
+npm run test:hud
 ```
 
 To run the measurements again, see [docs/evaluation.md](./evaluation.md). The cases are in [`evals/always-on/`](https://github.com/agdal1125/unblur/tree/main/evals/always-on) and [`skills/unblur/evals/`](https://github.com/agdal1125/unblur/tree/main/skills/unblur/evals).

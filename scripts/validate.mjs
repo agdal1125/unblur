@@ -216,10 +216,10 @@ if (!existsSync(canonicalRulePath)) {
   const estTokensWord = Math.ceil(words * 1.33);
   const estTokens = Math.max(estTokensChar, estTokensWord);
 
-  if (bytes > 2500 || estTokens >= 320) {
+  if (bytes > 2500 || estTokens >= 210) {
     fail(
       "Tier 1 Token Budget",
-      `rules/AGENTS.md exceeds budget (${estTokens} est. tokens, ${bytes} bytes; max <320 tokens and <=2500 bytes)`
+      `rules/AGENTS.md exceeds budget (${estTokens} est. tokens, ${bytes} bytes; max <210 tokens and <=2500 bytes)`
     );
   } else {
     pass("Tier 1 Token Budget", `${estTokens} est. tokens (${words} words, ${bytes} bytes)`);

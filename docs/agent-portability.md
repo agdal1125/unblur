@@ -7,7 +7,7 @@
 | Host | Files Used | Tier / Activation | Notes |
 | :--- | :--- | :--- | :--- |
 | **Google Antigravity (`agy`)** | `plugin.json`, `.agents/plugins/marketplace.json`, `rules/AGENTS.md`, `skills/*` | Full Plugin | `agy plugin install https://github.com/agdal1125/unblur` loads Tier 1 rule + all 4 skills (`/unblur`, `/glossary`, `/unblur-quiz`, `/unblur-help`). |
-| **Claude Code** | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `adapters/claude/hooks/*`, `skills/*` | Hook-Activated Plugin | `SessionStart` hook (`unblur-activate.js`) automatically injects `rules/AGENTS.md`; respects `UNBLUR_LEVEL=lite\|full\|deep\|off`. |
+| **Claude Code** | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `adapters/claude/hooks/*`, `skills/*` | Hook-Activated Plugin | `SessionStart` hook (`unblur-activate.js`) automatically injects `rules/AGENTS.md` and the term names of the project and global ledgers; respects `UNBLUR_LEVEL=lite\|full\|deep\|off`. A hooks module (`adapters/claude/hooks/hud/`) adds the band above the prompt and `/unblur-panel`; Claude Code only. |
 | **Gemini CLI** | `gemini-extension.json`, `adapters/gemini/GEMINI.md`, `adapters/gemini/commands/glossary.toml` | Extension + Command | `contextFileName` loads `GEMINI.md` every session; copy `glossary.toml` for `/glossary`. |
 | **Cursor** | `adapters/cursor/unblur.mdc`, `skills/*` | Always-On Rule + Skills | Copy `.mdc` (`alwaysApply: true`) to `.cursor/rules/unblur.mdc` and `skills/*` to `.agents/skills/`. |
 | **Windsurf** | `adapters/windsurf/unblur.md` | Instruction-Tier | Copy to `.windsurf/rules/unblur.md`. |
