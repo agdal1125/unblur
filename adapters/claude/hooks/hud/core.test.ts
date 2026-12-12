@@ -120,7 +120,7 @@ test('radar backlog drops a term once a ledger holds it', async () => {
   expect(radarBacklog(events, parseLedger(GLOBAL))).toEqual(['Catchlight'])
 })
 
-test('a step is split into rule, notes and skill tokens', async () => {
+test('a step is priced: cached rule at a tenth, output at five times', async () => {
   const usage = {
     input_tokens: 10,
     output_tokens: 1000,
@@ -130,12 +130,12 @@ test('a step is split into rule, notes and skill tokens', async () => {
   const chat = stepUsage({ usage, answer: ANSWER, ruleTokens: 400, isSkill: false })
   const skill = stepUsage({ usage, answer: ANSWER, ruleTokens: 400, isSkill: true })
 
-  expect(chat.fixed).toBe(400)
+  expect(chat.fixed).toBe(40)
   expect(chat.notes).toBeGreaterThan(0)
-  expect(chat.notes).toBeLessThan(1000)
+  expect(chat.notes).toBeLessThan(5000)
   expect(chat.skills).toBe(0)
-  expect(chat.session).toBe(6010)
-  expect(skill).toEqual({ fixed: 400, notes: 0, skills: 1000, session: 6010 })
+  expect(chat.session).toBe(5510)
+  expect(skill).toEqual({ fixed: 40, notes: 0, skills: 5000, session: 5510 })
   expect(isSkillTurn('unblur:glossary', '')).toBe(true)
   expect(isSkillTurn(undefined, 'Go deeper on Halation')).toBe(true)
   expect(isSkillTurn(undefined, 'fix the jump')).toBe(false)

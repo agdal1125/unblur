@@ -36,7 +36,8 @@ import type { StepUsage } from './core'
 const PANE = 'unblur-glossary'
 const PANE_TITLE = 'Unblur glossary'
 const PROJECT_LEDGER = 'GLOSSARY.md'
-const LIFETIME_KEY = 'usage-lifetime'
+// The suffix changed with the unit: totals stored in raw tokens are left behind.
+const LIFETIME_KEY = 'usage-lifetime-priced'
 const NO_LEDGER: Ledger = { project: [], global: [], events: [] }
 const TABS: readonly Tab[] = ['terms', 'radar', 'review', 'usage']
 // A prompt a person wrote, from the terminal, an app or an SDK host.
@@ -495,7 +496,10 @@ export const register: Register = on => {
               ))}
             </Box>
           ))}
-          <Text dimColor>Estimates, not the bill.</Text>
+          <Text dimColor>
+            Input-token equivalents by price: cached input ×0.1, output ×5.
+            Estimates, not the bill.
+          </Text>
         </Box>
       )
     }

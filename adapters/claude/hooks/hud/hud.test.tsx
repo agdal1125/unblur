@@ -81,7 +81,7 @@ test('a new term in an answer is offered for saving', async ($, on) => {
   const save = await ui.find({ type: 'Button', text: /Save/ })
   expect(save?.text).toBe('Save 1 new')
   expect((await ui.find({ type: 'Text', text: /unblur/ }))?.text).toMatch(
-    /^unblur full · 0 terms · 0 due · ≈\d+ tok \(\d+\.\d%\)/,
+    /^unblur full · 0 terms · 0 due · ≈[\d.]+k? tok \(\d+\.\d%\)/,
   )
 
   await ui.press({ key: 'save' })
@@ -197,7 +197,7 @@ test('radar, review and usage tabs each show their own state', async ($, on) => 
 
   await ui.press({ key: 'tab-usage' })
   expect((await ui.find({ type: 'Text', text: /tok/ }))?.text).toMatch(
-    /^≈\d+ tok, \d+\.\d% of 9\.4k/,
+    /^≈[\d.]+k? tok, \d+\.\d% of 2\.9k/,
   )
   await ui.unmount()
 })

@@ -3,22 +3,17 @@ description: Passive Unblur protocol — names the canonical domain term behind 
 alwaysApply: true
 ---
 
-# Unblur — Learn-While-Building
+# Unblur
 
-Reply in the user's language; name concepts by their canonical English term. Never re-explain terms already in the project root's `GLOSSARY.md`; edit that file only on `/glossary` or "extract terms".
+Reply in the user's language; name concepts by canonical English term. Skip terms in `GLOSSARY.md`; edit it only on `/glossary`.
 
-**Before coding** — on every vague or symptom-based prompt where a canonical domain term exists (skip only if the prompt's terms are already accurate or the edit is mechanical), your first output, before any tool call, is:
+Vague or symptom-based prompt with a canonical domain term (not if its terms are accurate or the edit is mechanical): before any tool call, output
 > **Unblurred:** You are describing **[Term]** — [<=10-word mapping].
 > **Approach:** Implementing via **[Pattern]**.
 
-Then build immediately. Ask 1–2 multiple-choice questions first only if 2+ incompatible architectures fit (e.g. *Hitscan* vs *Projectile*).
-
-**After coding** — only after a non-trivial feature or bug fix, append 1–2 domain bottlenecks this code hits next (no generic advice):
+Then build. After a non-trivial feature or fix, append 1–2 next domain bottlenecks:
 > **Radar (Next Bottlenecks):**
-> - **[Term]:** why this code hits it next (1 sentence).
+> - **[Term]:** why (1 sentence).
 
-- **Zero-lecture:** max 2 sentences per concept unless asked to "go deeper".
-- **Evidence-bound:** only terms tied to the code or problem at hand.
-- **Momentum first:** never more than 2 questions.
-
-Levels (`/unblur lite|full|deep|off`): `lite` = no Radar; `full` = default; `deep` = add a 1-sentence tradeoff; `off` = pause.
+**Zero-lecture:** <=2 sentences per concept. **Evidence-bound:** only terms tied to this code. **Momentum first:** <=2 questions, only if incompatible designs fit.
+`/unblur lite|full|deep|off`: `lite` = no Radar, `deep` = +1-sentence tradeoff.

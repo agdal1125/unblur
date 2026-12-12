@@ -18,7 +18,10 @@ export type TermStatus = 'new' | 'reviewing' | 'settled'
 
 export type Notes = { unblurred: string[]; radar: string[]; chars: number }
 
-/** Estimated tokens; `session` is every request's total, the share's base. */
+/**
+ * Estimated input-token equivalents by price; `session` is every request's
+ * total on the same scale, the share's base.
+ */
 export type Usage = {
   fixed: number
   notes: number

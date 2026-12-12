@@ -251,11 +251,16 @@ export type StepUsage = {
   cache_creation_input_tokens: number
 }
 
+// What a token costs next to a fresh input token. The rule block is read from
+// the prompt cache on every request, and the notes are output.
+const PRICE = { cacheRead: 0.1, cacheWrite: 1.25, output: 5 }
+
 /**
- * One model request's share for Unblur, an estimate: the rule block rides
- * every request (`fixed`), the notes are a part of the output by their share
- * of the answer's characters (`notes`), and a turn a skill started counts its
- * whole output (`skills`).
+ * One model request's share for Unblur, an estimate in input-token
+ * equivalents by price: the rule block rides every request as cached input
+ * (`fixed`), the notes are a part of the output by their share of the answer's
+ * characters (`notes`), and a turn a skill started counts its whole output
+ * (`skills`). `session` is the whole request on the same scale.
  */
 export const stepUsage = (args: {
   usage: StepUsage
@@ -264,20 +269,21 @@ export const stepUsage = (args: {
   isSkill: boolean
 }): Usage => {
   const { usage, answer, ruleTokens, isSkill } = args
+  const output = usage.output_tokens * PRICE.output
   const session =
     usage.input_tokens +
-    usage.output_tokens +
-    usage.cache_read_input_tokens +
-    usage.cache_creation_input_tokens
+    output +
+    usage.cache_read_input_tokens * PRICE.cacheRead +
+    usage.cache_creation_input_tokens * PRICE.cacheWrite
   const share =
     answer.length === 0
       ? 0
       : Math.min(1, extractNotes(answer).chars / answer.length)
 
   return {
-    fixed: ruleTokens,
-    notes: isSkill ? 0 : Math.round(usage.output_tokens * share),
-    skills: isSkill ? usage.output_tokens : 0,
+    fixed: ruleTokens * PRICE.cacheRead,
+    notes: isSkill ? 0 : output * share,
+    skills: isSkill ? output : 0,
     session,
   }
 }
@@ -293,7 +299,9 @@ export const unblurTokens = (usage: Usage): number =>
   usage.fixed + usage.notes + usage.skills
 
 export const compact = (tokens: number): string =>
-  tokens < 1000 ? String(tokens) : `${(tokens / 1000).toFixed(1)}k`
+  tokens < 1000
+    ? String(Math.round(tokens))
+    : `${(tokens / 1000).toFixed(1)}k`
 
 export const sharePercent = (usage: Usage): string =>
   usage.session === 0

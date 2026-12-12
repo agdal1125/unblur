@@ -282,7 +282,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 - **全局术语表:** `/glossary` 除了写入项目的 `GLOSSARY.md`，还会写入 `~/.claude/unblur/GLOSSARY.md`。没有文件夹的会话里学到的术语也会保留，其他项目不再重复解释。
 - **`/unblur-panel`:** 打开面板，查看术语列表、Radar 预告的术语、复习状态和 token 用量。点击术语会打开详情卡片，可在其中把提示词关键词填入输入框。
 - **掌握度追踪:** 测验结果和你在提示词中亲自使用该术语的次数会追加到 `~/.claude/unblur/review.tsv`，术语依次标记为 ○ 新解锁 → ◐ 复习中 → ● 已掌握。
-- **token 数字是估算值。** 它估算的是每次请求附带的规则块、Unblurred / Radar 注释以及技能运行的用量。
+- **token 数字是估算值。** 它估算的是每次请求附带的规则块、Unblurred / Radar 注释以及技能运行的用量。 单位是按价格折算的输入 token 当量（缓存输入 ×0.1，输出 ×5）。
 
 ---
 

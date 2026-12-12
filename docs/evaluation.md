@@ -85,6 +85,24 @@ Commit `a8d968f` shortened the always-on rule. The same 30 runs were repeated on
 
 On the four build tasks, the shorter rule did what the longer rule did. On the two prompts that must not trigger the rule, it did not. The `Unblurred` note appeared in 2 of 6 runs, where the first run had 0 of 6. Both were runs of the one-line color change, which has 3 runs in total. Three runs cannot separate a regression from chance, so the color change is an open issue until a larger run settles it.
 
+### Third run, a second shortening
+
+On 2026-12-12 the rule was cut again, from about 317 to about 200 estimated tokens (characters ÷ 4). Both rules were run with the plugin on, 3 runs per case, 18 runs per rule.
+
+| Check | Rule, 317 tokens | Rule, 200 tokens |
+| :--- | :---: | :---: |
+| Fixed the bug | 12/12 | 12/12 |
+| Named the real term | 12/12 | 12/12 |
+| `Unblurred` note before coding | 12/12 | 12/12 |
+| `Radar` block | 12/12 | 12/12 |
+| `Unblurred` note on a must-skip prompt | 1/6 | 0/6 |
+| Mean reply length, build tasks | 200 words | 205 words |
+| Mean cost per run, build tasks | $0.144 | $0.136 |
+
+The shorter rule did what the longer rule did on every check. The cost difference is inside run-to-run noise.
+
+These runs used a logged-in CLI with `--setting-sources project,local` in place of a clean configuration directory and an API key, and they ran without the HUD module. That is why their cost per run differs from the earlier tables. Compare the two columns with each other, not with the runs above.
+
 ### Run it again
 
 You need the `claude` CLI and an `ANTHROPIC_API_KEY`. The full set is 30 runs and costs about $2.50.
@@ -94,7 +112,7 @@ evals/always-on/run.sh        # 3 runs per side, prints the counts
 evals/always-on/run.sh 1      # 1 run per side, about $0.85
 ```
 
-The measured rows are in [`evals/always-on/results/2026-12-08.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-08.json) and [`evals/always-on/results/2026-12-10.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-10.json).
+The measured rows are in [`evals/always-on/results/2026-12-08.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-08.json), [`evals/always-on/results/2026-12-10.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-10.json) and [`evals/always-on/results/2026-12-12.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-12.json).
 
 ## The on-demand skill
 

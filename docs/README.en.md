@@ -282,7 +282,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 - **Global glossary:** `/glossary` writes the project's `GLOSSARY.md` and also `~/.claude/unblur/GLOSSARY.md`. Terms from a session with no folder are kept, and other projects stop re-explaining them.
 - **`/unblur-panel`:** Opens a pane with your terms, the terms Radar flagged, review status, and token usage. Press a term to open its card, then put its prompt keyword into the prompt box from there.
 - **Adoption tracking:** Quiz results and each time you type a term in a prompt are appended to `~/.claude/unblur/review.tsv`. Terms move from ○ new to ◐ reviewing to ● settled.
-- **Token figures are estimates.** They approximate the rule block sent with every request, the Unblurred and Radar notes, and skill runs.
+- **Token figures are estimates.** They approximate the rule block sent with every request, the Unblurred and Radar notes, and skill runs. The unit is input-token equivalents by price (cached input ×0.1, output ×5).
 
 ---
 
