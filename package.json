@@ -19,12 +19,14 @@
     "gemini-cli",
     "cursor-rules",
     "antigravity",
+    "orca",
     "developer-tools"
   ],
   "scripts": {
     "test": "node scripts/validate.mjs",
     "validate": "node scripts/validate.mjs",
-    "test:hud": "claude plugin validate . && claude plugin test ."
+    "test:hud": "claude plugin validate . && claude plugin test .",
+    "test:orca": "orca plugin validate adapters/orca && orca plugin test adapters/orca && orca plugin check adapters/orca"
   },
   "engines": {
     "node": ">=18"

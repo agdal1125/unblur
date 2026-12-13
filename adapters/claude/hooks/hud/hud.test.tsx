@@ -38,10 +38,11 @@ const world = (on: On, files: Record<string, string>, env = {}) => {
   mock.clock(on, { now: Date.parse('2026-12-09T03:00:00Z') })
   mock.store(on)
   mock.env(on, { HOME, ...env })
-  on('fs.exists', (_, e) => ({ value: e.path in files }))
-  on('fs.read', (_, e) => ({ value: files[e.path] ?? '' }))
+  const norm = (p: string) => p.replace(/^[A-Za-z]:/, '').replace(/\\/g, '/')
+  on('fs.exists', (_, e) => ({ value: norm(e.path) in files }))
+  on('fs.read', (_, e) => ({ value: files[norm(e.path)] ?? '' }))
   on('fs.write', (_, e) => {
-    files[e.path] = e.text
+    files[norm(e.path)] = e.text
 
     return { value: undefined }
   })

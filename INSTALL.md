@@ -6,12 +6,26 @@ Pick your AI coding agent below. Not listed? Copy [`rules/AGENTS.md`](./rules/AG
 
 ## Google Antigravity (`agy` CLI / IDE / App)
 
-Install from GitHub (loads the Tier 1 rule and all four skills—`/unblur`, `/glossary`, `/unblur-quiz`, `/unblur-help`):
+Install from GitHub (loads the Tier 1 rule and all five skills—`/unblur`, `/glossary`, `/unblur-quiz`, `/unblur-help`, `/unblur-panel`):
 ```bash
 agy plugin install https://github.com/agdal1125/unblur
 ```
 
 Or share with your team in version control by copying this repository into `.agents/plugins/unblur/`.
+
+---
+
+## Orca (Sidebar Panel & Chat Inline Panel)
+
+Unblur supports Orca in two complementary ways that work with any agent running in Orca chat (Claude Code, Antigravity, Codex, Gemini):
+
+1. **Inline panel inside Orca chat (`/unblur-panel`):** Install Unblur in your chat agent (via Claude Code, `agy plugin install`, or `npx skills add`) and run `/unblur-panel` in Orca chat. The `unblur-panel` skill ([`skills/unblur-panel/SKILL.md`](./skills/unblur-panel/SKILL.md)) renders an interactive, Orca-themed Terms / Radar / Review panel directly inside the chat reply via `::orca-visual`.
+2. **Persistent Orca sidebar panel & status bar:** Install the native Orca plugin from [`adapters/orca/`](./adapters/orca/orca-plugin.json):
+   ```bash
+   orca plugin install https://github.com/agdal1125/unblur/tree/main/adapters/orca
+   ```
+   *(Or load locally from a checkout with `orca plugin dev load ./adapters/orca`.)*
+   This adds an **Unblur** sidebar panel right beside Orca chat, a live status bar counter (`unblur full · N terms · M due`), and command palette actions (`Unblur: Refresh Glossary`, `Open GLOSSARY.md`, `Extract Session Terms`, `Start Recall Quiz`). Because the plugin reads your workspace/global ledgers and can dispatch commands to terminals, Orca will ask you to approve its capabilities on install.
 
 ---
 

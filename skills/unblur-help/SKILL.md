@@ -26,7 +26,7 @@ Reply in the user's language (Korean, English, Japanese, Chinese, etc.) with a c
    | `/glossary` *(or `extract terms`)* | Extract 2–5 session concepts into a 4-column table and update `GLOSSARY.md`. |
    | `go deeper on <Term>` | Break down a term anchored directly to your workspace files. |
    | `/unblur-quiz` | Run a quick 3-question recall check from your ledgers, due terms first. |
-   | `/unblur-panel` *(Claude Code)* | Open the pane with your terms, radar backlog, review status and token usage. |
+   | `/unblur-panel` | Open the interactive Unblur panel (native pane in Claude Code, inline panel in Orca chat, or compact summary elsewhere). |
 
 3. **Status Line**:
    - End with one short status line reporting both counts (e.g., `GLOSSARY.md: 4 unlocked terms · global: 19` or `GLOSSARY.md: not created yet — run /glossary after building`).

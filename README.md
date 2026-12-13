@@ -206,6 +206,14 @@ AI가 제대로 알아들으면 버그는 고쳐집니다. 그런데 내가 아�
 ```
 설치만 하면 세션이 시작될 때 자동으로 켜집니다. 훅을 쓸 수 없는 환경이라면 [`adapters/claude/CLAUDE.snippet.md`](./adapters/claude/CLAUDE.snippet.md)를 `CLAUDE.md`에 붙여 넣으세요.
 
+### Orca (사이드바 패널 & 채팅 인라인 패널)
+Orca에서는 두 가지 방식으로 패널을 띄울 수 있습니다(Claude Code, Antigravity, Codex, Gemini 등 어떤 에이전트 채팅에서든 동작합니다).
+1. **Orca 채팅 안에서 바로 열기 (`/unblur-panel`):** 사용 중인 에이전트에 `unblur`를 설치한 뒤 Orca 채팅에서 `/unblur-panel`을 실행하면, 대화 안에 인터랙티브 용어·Radar·복습 패널이 인라인으로 표시됩니다.
+2. **Orca 우측 사이드바 패널 & 상태바:** 네이티브 Orca 플러그인을 설치하면 채팅 옆에 상시 사이드바 패널과 하단 상태바 카운터가 붙습니다.
+```bash
+orca plugin install https://github.com/agdal1125/unblur/tree/main/adapters/orca
+```
+
 ### Google Antigravity (`agy`)
 ```bash
 agy plugin install https://github.com/agdal1125/unblur
@@ -259,7 +267,7 @@ npx skills add agdal1125/unblur
 | `/unblur off` | 이번 세션 동안 끕니다. |
 | `/unblur-quiz` | 단어장에서 복습할 때가 된 용어 위주로 3문제를 내고, 결과를 복습 기록에 남깁니다. |
 | `/unblur-help` | 명령어 요약과 저장된 용어 수를 보여줍니다. |
-| `/unblur-panel` | (Claude Code) 용어, Radar가 예고한 용어, 복습 상태, 토큰 사용량을 패널로 엽니다. |
+| `/unblur-panel` | 용어, Radar가 예고한 용어, 복습 상태, 토큰 사용량을 패널로 엽니다(Claude Code 전용 창, Orca 채팅 인라인 패널, 기타 도구에서는 요약 출력). |
 
 ### 3. 단어장 `GLOSSARY.md`
 
@@ -272,8 +280,8 @@ npx skills add agdal1125/unblur
 - 단어장에 있는 용어는 다시 설명하지 않습니다.
 - `/glossary`를 직접 실행하기 전에는 프로젝트 폴더의 어떤 파일도 만들거나 고치지 않습니다. (Claude Code의 HUD는 복습 기록만 홈 폴더의 `~/.claude/unblur/review.tsv`에 남깁니다.)
 
-### 4. 입력창 위 HUD와 전역 용어집 (Claude Code)
-Claude Code에서는 입력창 바로 위에 한 줄짜리 밴드가 붙습니다.
+### 4. HUD, 패널과 전역 용어집 (Claude Code & Orca)
+Claude Code에서는 입력창 바로 위에 한 줄짜리 밴드가 붙고, Orca에서는 우측 사이드바 패널(`adapters/orca/`)과 하단 상태바, 그리고 채팅 내 `/unblur-panel` 인라인 패널로 같은 단어장·Radar·복습 상태를 볼 수 있습니다.
 ```text
 unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
 ```
@@ -292,8 +300,8 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 | 층 | 파일 | 언제 읽히나 | 토큰 부담 |
 | :--- | :--- | :--- | :--- |
 | **1층: 상시 규칙** | `rules/AGENTS.md` (도구별 사본은 `adapters/`) | 매 세션 | 210 토큰 미만 |
-| **2층: 스킬** | `skills/` 아래 4개 (`unblur`, `glossary`, `unblur-quiz`, `unblur-help`) | 명령을 부를 때만 | 평소에는 한두 줄짜리 설명만 |
-| **HUD (Claude Code 전용)** | `adapters/claude/hooks/hud/` | 세션 내내, 내 컴퓨터에서 | 0 (모델을 부르지 않는 로컬 코드) |
+| **2층: 스킬** | `skills/` 아래 5개 (`unblur`, `glossary`, `unblur-quiz`, `unblur-help`, `unblur-panel`) | 명령을 부를 때만 | 평소에는 한두 줄짜리 설명만 |
+| **HUD / 사이드바 패널** | `adapters/claude/hooks/hud/` (Claude Code), `adapters/orca/` (Orca) | 세션 내내, 내 컴퓨터에서 | 0 (모델을 부르지 않는 로컬 코드) |
 
 Claude Code에서는 세션 시작 훅이 프로젝트 `GLOSSARY.md`와 전역 단어장의 용어 이름만 뽑아 함께 넣어 줍니다. AI가 매번 단어장 파일 전체를 다시 읽지 않아도 됩니다.
 

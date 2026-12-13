@@ -203,6 +203,14 @@ The sample is small: 12 runs per side for the chart, 6 cases for SkillEvaluator,
 
 Pick your AI coding tool below. Full instructions for Windsurf, Cline, and GitHub Copilot live in [**INSTALL.md**](../INSTALL.md) and [**Agent Portability**](./agent-portability.md).
 
+### Orca (Sidebar Panel & Chat Inline Panel)
+Unblur works in Orca across any chat agent (Claude Code, Antigravity, Codex, Gemini):
+1. **Inline inside Orca chat:** Run `/unblur-panel` in Orca chat to render the interactive Terms, Radar, and Review panel directly inside the reply.
+2. **Persistent Orca sidebar panel & status bar:** Install the native Orca adapter:
+```bash
+orca plugin install https://github.com/agdal1125/unblur/tree/main/adapters/orca
+```
+
 ### Google Antigravity (`agy` CLI / IDE / App)
 One command wires up the always-on guide plus `/glossary`, `/unblur-quiz`, and `/unblur-help`:
 ```bash
@@ -274,8 +282,8 @@ It anchors a tight breakdown straight to the relevant lines in your code—what 
 - **Dial detail up, down, or mute:** `/unblur lite` (Loop 1 only) · `/unblur full` (default) · `/unblur deep` (inline tradeoff cues) · `/unblur off` (pause for this session)
 - **Recall & quick reference:** `/unblur-quiz` (3 code-anchored recall questions from your `GLOSSARY.md`) · `/unblur-help` (commands & unlocked term count)
 
-### 4. The HUD above the prompt and the global glossary (Claude Code)
-In Claude Code, a one-line band sits right above the prompt box.
+### 4. HUD, Panel, and the Global Glossary (Claude Code & Orca)
+In Claude Code, a one-line band sits right above the prompt box; in Orca, install `adapters/orca` for a live sidebar panel and status bar beside Orca chat, or run `/unblur-panel` inside Orca chat to render the interactive panel inline.
 ```text
 unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
 ```

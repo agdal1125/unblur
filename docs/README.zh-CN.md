@@ -203,6 +203,14 @@ AI 理解对了，bug 就修好了。可是你知道的东西和昨天一样多�
 
 按你顺手的 AI 工具选一行命令即可。Windsurf、Cline、GitHub Copilot 等完整适配说明请见 [**INSTALL.md**](../INSTALL.md) 和 [**工具适配矩阵**](./agent-portability.md)。
 
+### Orca（侧边栏面板 & 聊天内联面板）
+在 Orca 中，无论聊天窗口使用的是 Claude Code、Antigravity、Codex 还是 Gemini，都可以通过两种方式显示 Unblur 面板：
+1. **在 Orca 聊天中内联打开：** 在聊天里输入 `/unblur-panel`，即可直接在回复中渲染可交互的术语、Radar 与复习面板。
+2. **常驻侧边栏面板与状态栏：** 安装原生 Orca 插件：
+```bash
+orca plugin install https://github.com/agdal1125/unblur/tree/main/adapters/orca
+```
+
 ### Google Antigravity（`agy` CLI / IDE / App）
 一条命令同时开启常驻提示以及 `/glossary`、`/unblur-quiz`、`/unblur-help`：
 ```bash
@@ -274,8 +282,8 @@ npx skills add agdal1125/unblur
 - **随时调节提示强度或静音：** `/unblur lite`（只做动手前点名） · `/unblur full`（默认） · `/unblur deep`（顺带附一句方案权衡） · `/unblur off`（本次会话暂停）
 - **自测复习与命令速查：** `/unblur-quiz`（基于你的 `GLOSSARY.md` 出 3 道代码题） · `/unblur-help`（命令速查表与已解锁词数）
 
-### 4. 输入框上方的 HUD 与全局术语表 (Claude Code)
-在 Claude Code 中，输入框正上方会显示一行状态条。
+### 4. HUD、面板与全局术语表 (Claude Code & Orca)
+在 Claude Code 中，输入框正上方会显示一行状态条；在 Orca 中，可通过 `adapters/orca` 添加常驻侧边栏面板与状态栏，或在 Orca 聊天中运行 `/unblur-panel` 直接内联显示可交互面板。
 ```text
 unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
 ```

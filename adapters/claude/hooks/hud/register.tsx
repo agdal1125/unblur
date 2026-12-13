@@ -58,7 +58,7 @@ let home = ''
 let ruleTokens = 0
 let isSkill = false
 
-const globalDir = () => `${home}/.claude/unblur`
+const globalDir = () => `${home.replace(/[\\/]+$/, '')}/.claude/unblur`
 
 async function readOr($: EngineInterface, path: string): Promise<string> {
   return (await $.fs.exists(path)) ? await $.fs.read(path) : ''
@@ -196,7 +196,7 @@ async function observeStep(
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    home = (await $.env.get('HOME')) ?? ''
+    home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE')) ?? ''
     const rule = await readOr($, `${$.plugin.root}/rules/AGENTS.md`)
     ruleTokens = Math.ceil(rule.replace(/^---[\s\S]*?---\s*/, '').length / 4)
 

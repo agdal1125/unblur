@@ -154,9 +154,21 @@ if (geminiManifest) {
   }
 }
 
+const orcaManifest = readJson("adapters/orca/orca-plugin.json");
+if (orcaManifest) {
+  const missing = ["manifestVersion", "execution", "id", "name", "version", "engines", "main", "contributes"].filter(
+    (k) => !orcaManifest[k]
+  );
+  if (missing.length > 0) {
+    fail("adapters/orca/orca-plugin.json", `Missing required fields: ${missing.join(", ")}`);
+  } else {
+    pass("adapters/orca/orca-plugin.json", `id=${orcaManifest.id} v${orcaManifest.version}`);
+  }
+}
+
 // 2. Version Consistency Gate (manifests + package.json + all skill metadata.version + git release tag)
 const PINNED_SEMVER = /^\d+\.\d+\.\d+$/;
-const skillNames = ["unblur", "glossary", "unblur-quiz", "unblur-help"];
+const skillNames = ["unblur", "glossary", "unblur-quiz", "unblur-help", "unblur-panel"];
 const skillPaths = skillNames.map((n) => resolve(ROOT, `skills/${n}/SKILL.md`));
 
 const versionEntries = [
@@ -164,6 +176,7 @@ const versionEntries = [
   ["plugin.json", agyManifest?.version],
   [".claude-plugin/plugin.json", claudeManifest?.version],
   ["gemini-extension.json", geminiManifest?.version],
+  ["adapters/orca/orca-plugin.json", orcaManifest?.version],
 ];
 
 for (const skillPath of skillPaths) {
@@ -454,10 +467,10 @@ if (agyCheck.error && agyCheck.error.code === "ENOENT") {
     if (agyCheck.status !== 0 || errFindings.length > 0 || warnFindings.length > 0) {
       const summary = findings.map((f) => `[${f.severity}] ${f.file || ""}: ${f.message}`).join("; ");
       fail("agy plugin validate --strict", summary || `Exited with status ${agyCheck.status}`);
-    } else if ((report.components?.rules ?? 0) < 1 || (report.components?.skills ?? 0) < 4) {
+    } else if ((report.components?.rules ?? 0) < 1 || (report.components?.skills ?? 0) < 5) {
       fail(
         "agy plugin validate --strict",
-        `Expected >=1 rule and >=4 skills, got rules=${report.components?.rules}, skills=${report.components?.skills}`
+        `Expected >=1 rule and >=5 skills, got rules=${report.components?.rules}, skills=${report.components?.skills}`
       );
     } else {
       pass(
@@ -485,6 +498,95 @@ if (hudModules.length !== 1) {
   fail("Claude HUD", `Missing: ${hudMissing.join(", ")}`);
 } else {
   pass("Claude HUD", `Hooks module ${hudModules[0]} beside the SessionStart hook; run \`npm run test:hud\` for its tests`);
+}
+
+// 11. Orca Chat Inline Panel Script Runtime Check
+const panelScriptPath = resolve(ROOT, "skills/unblur-panel/scripts/render-panel.mjs");
+if (!existsSync(panelScriptPath)) {
+  fail("Orca Chat Inline Panel", "skills/unblur-panel/scripts/render-panel.mjs is missing");
+} else {
+  const scratchDir = mkdtempSync(resolve(tmpdir(), "unblur-panel-"));
+  const wsDir = resolve(scratchDir, "ws");
+  const outDir = resolve(scratchDir, "out");
+  mkdirSync(resolve(wsDir, ".git"), { recursive: true });
+  mkdirSync(resolve(scratchDir, ".claude/unblur"), { recursive: true });
+  const template = readFileSync(resolve(ROOT, "skills/glossary/assets/GLOSSARY.template.md"), "utf8");
+  writeFileSync(
+    resolve(wsDir, "GLOSSARY.md"),
+    `${template}| Game Feel | **Coyote Time** | "jump eaten" | 100ms grace window | "add coyote time" | \`src/jump.ts\` |\n`
+  );
+  const globalTemplate = readFileSync(resolve(ROOT, "skills/glossary/assets/GLOSSARY.global.template.md"), "utf8");
+  writeFileSync(
+    resolve(scratchDir, ".claude/unblur/GLOSSARY.md"),
+    `${globalTemplate}| Cinematography | **Veiling Glare** | "glare" | haze keywords | "veiling glare" | | (no project) |\n`
+  );
+  writeFileSync(resolve(scratchDir, ".claude/unblur/review.tsv"), "2026-12-12\tCatchlight\tradar\n");
+
+  const runHtml = spawnSync(
+    process.execPath,
+    [panelScriptPath, "--out-dir", outDir, "--cwd", wsDir, "--home", scratchDir, "--today", "2026-12-13"],
+    { encoding: "utf8" }
+  );
+  const runMd = spawnSync(
+    process.execPath,
+    [panelScriptPath, "--markdown", "--cwd", wsDir, "--home", scratchDir, "--today", "2026-12-13"],
+    { encoding: "utf8" }
+  );
+
+  let htmlOk = false;
+  if (runHtml.status === 0) {
+    try {
+      const parsed = JSON.parse(runHtml.stdout || "{}");
+      const htmlPath = resolve(outDir, parsed.file || "");
+      const html = existsSync(htmlPath) ? readFileSync(htmlPath, "utf8") : "";
+      htmlOk =
+        /^unblur-panel-[a-f0-9]+\.html$/.test(parsed.file || "") &&
+        html.includes("Coyote Time") &&
+        html.includes("Veiling Glare") &&
+        html.includes("Catchlight") &&
+        html.includes("var(--background");
+    } catch {}
+  }
+  rmSync(scratchDir, { recursive: true, force: true });
+
+  if (!htmlOk) {
+    fail("Orca Chat Inline Panel", `render-panel.mjs HTML generation failed: ${runHtml.stderr || runHtml.stdout}`);
+  } else if (runMd.status !== 0 || !runMd.stdout.includes("Coyote Time") || !runMd.stdout.includes("Catchlight")) {
+    fail("Orca Chat Inline Panel", `render-panel.mjs --markdown fallback failed: ${runMd.stderr || runMd.stdout}`);
+  } else {
+    pass("Orca Chat Inline Panel", "HTML inline visual (Orca theme vars) and --markdown fallback verified");
+  }
+}
+
+// 12. Native Orca Plugin Gate (manifest, files, and CLI validate/test when `orca` is installed)
+const orcaDir = resolve(ROOT, "adapters/orca");
+const orcaRequired = [
+  "adapters/orca/orca-plugin.json",
+  "adapters/orca/protocol.ts",
+  "adapters/orca/core.ts",
+  "adapters/orca/worker.ts",
+  "adapters/orca/panel.tsx",
+  "adapters/orca/panel.check.ts",
+  "adapters/orca/plugin.test.mts",
+];
+const orcaMissing = orcaRequired.filter((rel) => !existsSync(resolve(ROOT, rel)));
+if (orcaMissing.length > 0) {
+  fail("Orca Plugin", `Missing: ${orcaMissing.join(", ")}`);
+} else {
+  const orcaBin = process.env.ORCA_CLI_COMMAND || (process.platform === "win32" ? "orca.exe" : "orca");
+  const orcaVal = spawnSync(orcaBin, ["plugin", "validate", orcaDir, "--json"], { encoding: "utf8" });
+  if (orcaVal.error && orcaVal.error.code === "ENOENT") {
+    warn("Orca Plugin", "`orca` binary not found — files present, skipping `orca plugin validate/test`");
+  } else if (orcaVal.status !== 0) {
+    fail("Orca Plugin validate", orcaVal.stderr || orcaVal.stdout || `Exited ${orcaVal.status}`);
+  } else {
+    const orcaTest = spawnSync(orcaBin, ["plugin", "test", orcaDir, "--json"], { encoding: "utf8" });
+    if (orcaTest.status !== 0) {
+      fail("Orca Plugin test", orcaTest.stderr || orcaTest.stdout || `Exited ${orcaTest.status}`);
+    } else {
+      pass("Orca Plugin", "adapters/orca manifest valid and plugin tests passed");
+    }
+  }
 }
 
 console.log(`\nSummary: ${checks.filter((c) => c.ok).length} passed, ${errors.length} failed, ${warnings.length} warning(s).\n`);

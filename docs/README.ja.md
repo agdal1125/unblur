@@ -203,6 +203,14 @@ AI が正しく受け取れば、バグは直ります。けれど、自分の�
 
 お使いのAIツールに合わせて実行してください。Windsurf・Cline・GitHub Copilot を含む全ツールの手順は [**INSTALL.md**](../INSTALL.md) と [**対応ツール一覧**](./agent-portability.md) にまとめています。
 
+### Orca（サイドバーパネル＆チャット内インラインパネル）
+Orca ではどのエージェントのチャット（Claude Code・Antigravity・Codex・Gemini）でもパネルを表示できます。
+1. **Orca チャット内で開く:** チャットで `/unblur-panel` を実行すると、インタラクティブな用語・Radar・復習パネルが返信内にインライン表示されます。
+2. **常駐サイドバーパネル＆ステータスバー:** ネイティブ Orca プラグインをインストールします。
+```bash
+orca plugin install https://github.com/agdal1125/unblur/tree/main/adapters/orca
+```
+
 ### Google Antigravity（`agy` CLI / IDE / App）
 これ1つで、常駐ガイドと `/glossary`・`/unblur-quiz`・`/unblur-help` がすべて有効になります。
 ```bash
@@ -274,8 +282,8 @@ Jump Buffering についてもっと詳しく教えて（go deeper on Jump Buffe
 - **表示レベルの切り替え・一時停止:** `/unblur lite`（Loop 1のみ） · `/unblur full`（標準） · `/unblur deep`（トレードオフ一言追加） · `/unblur off`（このセッション中は停止）
 - **定着クイズ・コマンド一覧:** `/unblur-quiz`（`GLOSSARY.md` から3問のコード紐づけクイズ） · `/unblur-help`（コマンド一覧＆登録済み用語数）
 
-### 4. 入力欄の上の HUD とグローバル用語集 (Claude Code)
-Claude Code では、入力欄のすぐ上に 1 行のバンドが表示されます。
+### 4. HUD・パネルとグローバル用語集 (Claude Code & Orca)
+Claude Code では入力欄のすぐ上に 1 行のバンドが表示され、Orca では `adapters/orca` のサイドバーパネル＆ステータスバー、またはチャット内の `/unblur-panel` インラインパネルで同じ用語集・Radar・復習状況を確認できます。
 ```text
 unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
 ```

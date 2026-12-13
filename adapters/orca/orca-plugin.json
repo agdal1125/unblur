@@ -1,0 +1,90 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "unblur",
+  "name": "Unblur",
+  "version": "1.1.0",
+  "description": "Browse your domain vocabulary ledger, Radar bottlenecks, and spaced-repetition review queue right beside Orca chat.",
+  "author": {
+    "name": "unblur contributors",
+    "url": "https://github.com/agdal1125/unblur"
+  },
+  "repository": "https://github.com/agdal1125/unblur/tree/main/adapters/orca",
+  "homepage": "https://github.com/agdal1125/unblur",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "main": "worker.ts",
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "agent:read" },
+    { "kind": "terminal:send" },
+    { "kind": "settings:own" },
+    { "kind": "notifications:show" }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "glossary",
+        "title": "Unblur",
+        "icon": "book",
+        "entry": "panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "unblur-status",
+        "text": "unblur",
+        "icon": "book",
+        "tone": "neutral",
+        "tooltip": "Unblur glossary & review status — click to refresh",
+        "command": "unblur.refresh"
+      }
+    ],
+    "commands": [
+      {
+        "id": "unblur.refresh",
+        "title": "Unblur: Refresh Glossary"
+      },
+      {
+        "id": "unblur.openGlossary",
+        "title": "Unblur: Open GLOSSARY.md",
+        "when": "workspace"
+      },
+      {
+        "id": "unblur.runGlossary",
+        "title": "Unblur: Extract Session Terms (/glossary)",
+        "when": "workspace"
+      },
+      {
+        "id": "unblur.runQuiz",
+        "title": "Unblur: Start Recall Quiz (/unblur-quiz)",
+        "when": "workspace"
+      }
+    ],
+    "events": [
+      { "on": "workspace.changed" },
+      { "on": "agent.status.changed" }
+    ],
+    "settings": [
+      {
+        "key": "level",
+        "title": "Default Unblur Level",
+        "description": "Detail level shown in the panel and sent when switching levels.",
+        "type": "string",
+        "default": "full",
+        "enum": ["lite", "full", "deep", "off"],
+        "enumLabels": [
+          "Lite (nametag only)",
+          "Full (default)",
+          "Deep (+ tradeoffs)",
+          "Off (paused)"
+        ]
+      }
+    ]
+  }
+}
