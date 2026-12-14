@@ -31,7 +31,6 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
   cleanupFns = []
   const disposables: Disposable[] = []
   let activeWorkspaceId: string | null = null
-  let activeWorkspaceName: string | null = null
   let activeWorkspacePath: string | null = null
   let watchers: FSWatcher[] = []
   let debounceTimer: ReturnType<typeof setTimeout> | null = null
@@ -94,13 +93,13 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     }
   }
 
-  async function findActiveTerminal(): Promise<{
+  async function findActiveTerminal(terminalIds: string[]): Promise<{
     terminalId: string | null
     title: string | null
   }> {
     try {
       const { agents } = await orca.host.call('agents.list')
-      const withTerminal = agents.filter((a) => typeof a.terminalId === 'string' && a.terminalId)
+      const withTerminal = agents.filter((a) => typeof a.terminalId === 'string' && terminalIds.includes(a.terminalId))
       const preferred =
         withTerminal.find((a) => a.state === 'waiting' || a.state === 'done') ?? withTerminal[0]
       if (preferred?.terminalId) {
@@ -110,18 +109,9 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
         }
       }
     } catch {
-      // Fallback to workspace terminals below.
+      // A plain shell is not a chat destination. Offer a copyable fallback.
     }
 
-    try {
-      const ctx = await orca.host.call('workspace.readContext')
-      const first = ctx?.terminals[0]
-      if (first?.id) {
-        return { terminalId: first.id, title: first.title ?? 'terminal' }
-      }
-    } catch {
-      // No active workspace terminal.
-    }
     return { terminalId: null, title: null }
   }
 
@@ -137,7 +127,6 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
   async function computeSnapshot(): Promise<UnblurSnapshot> {
     const ws = await resolveActiveWorkspace()
     activeWorkspaceId = ws.id
-    activeWorkspaceName = ws.name
     activeWorkspacePath = ws.path
 
     const globalDir = getGlobalDir()
@@ -146,8 +135,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     const reviewPath = join(globalDir, 'review.tsv')
     const today = new Date().toISOString().slice(0, 10)
 
-    const [level, target] = await Promise.all([readLevel(), findActiveTerminal()])
-    const ledger = buildLedgerState(
+    const [level, target] = await Promise.all([readLevel(), findActiveTerminal(ws.terminalIds)])
+    const { due, ...ledger } = buildLedgerState(
       readOrEmpty(projectPath),
       readOrEmpty(globalPath),
       readOrEmpty(reviewPath),
@@ -156,17 +145,13 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
 
     return {
       today,
-      workspaceName: activeWorkspaceName,
-      workspacePath: activeWorkspacePath,
+      workspaceName: ws.name,
+      workspacePath: ws.path,
       hasProjectLedger: projectPath ? existsSync(projectPath) : false,
       hasGlobalLedger: existsSync(globalPath),
       level,
-      projectCount: ledger.projectCount,
-      globalCount: ledger.globalCount,
-      counts: ledger.counts,
-      terms: ledger.terms,
-      radar: ledger.radar,
-      due: ledger.due,
+      ...ledger,
+      dueCount: due.length,
       hasTerminalTarget: target.terminalId !== null,
       activeAgentTitle: target.title,
     }
@@ -177,9 +162,9 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     try {
       await orca.host.call('statusBar.update', {
         id: STATUS_BAR_ID,
-        text: statusBarLabel(snapshot.level, snapshot.terms.length, snapshot.due.length),
-        tone: snapshot.due.length > 0 ? 'accent' : 'neutral',
-        tooltip: `${snapshot.terms.length} terms (○ ${snapshot.counts.new} · ◐ ${snapshot.counts.reviewing} · ● ${snapshot.counts.settled}), ${snapshot.due.length} due, ${snapshot.radar.length} radar`,
+        text: statusBarLabel(snapshot.level, snapshot.terms.length, snapshot.dueCount),
+        tone: snapshot.dueCount > 0 ? 'accent' : 'neutral',
+        tooltip: `${snapshot.terms.length} terms (○ ${snapshot.counts.new} · ◐ ${snapshot.counts.reviewing} · ● ${snapshot.counts.settled}), ${snapshot.dueCount} due, ${snapshot.radar.length} radar`,
         visible: true,
       })
     } catch {
@@ -220,7 +205,11 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
   }
 
   async function sendPrompt(text: string, enter = true): Promise<ActionResult> {
-    const target = await findActiveTerminal()
+    const ws = await resolveActiveWorkspace()
+    if (ws.id !== activeWorkspaceId || /[\x00-\x1f\x7f]/.test(text)) {
+      return { ok: false, message: 'Check the workspace and paste manually.', fallbackText: text }
+    }
+    const target = await findActiveTerminal(ws.terminalIds)
     if (!target.terminalId) {
       return {
         ok: false,
@@ -232,7 +221,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       const res = await orca.host.call('terminal.sendText', {
         terminalId: target.terminalId,
         text,
-        enter,
+        // Only fixed commands may submit. Ledger text always remains an editable draft.
+        enter: enter && /^\/(?:glossary|unblur-quiz|unblur (?:lite|full|deep|off))$/.test(text),
       })
       if (res.accepted) {
         return {
@@ -311,7 +301,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     orca.commands.register('unblur.refresh', async () => {
       const snap = await syncAndBroadcast()
       armWatchers()
-      return `Unblur refreshed: ${snap.terms.length} terms, ${snap.due.length} due, ${snap.radar.length} radar.`
+      return `Unblur refreshed: ${snap.terms.length} terms, ${snap.dueCount} due, ${snap.radar.length} radar.`
     }),
 
     orca.commands.register('unblur.openGlossary', async () => {

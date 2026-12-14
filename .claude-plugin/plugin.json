@@ -1,6 +1,6 @@
 {
   "name": "unblur",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turn vague prompts into sharp fluency: translate symptom-based intent into canonical domain terms, surface upcoming bottlenecks, and build a personal GLOSSARY.md ledger without slowing down.",
   "author": {
     "name": "unblur contributors"

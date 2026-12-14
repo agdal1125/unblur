@@ -11,9 +11,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REVIEW_KINDS = ['quiz-pass', 'quiz-fail', 'used', 'radar'];
-const LEITNER_DAYS = [1, 3, 7, 14, 30];
-const DAY_MS = 86_400_000;
+import { buildLedgerState, studyPlan, groupByDomain, filterTerms, termKey, MARK } from './core.mjs';
 
 function parseArgs(argv) {
   const opts = {
@@ -33,6 +31,8 @@ function parseArgs(argv) {
       opts.home = argv[++i];
     } else if (arg === '--today' && argv[i + 1]) {
       opts.today = argv[++i];
+    } else if (arg === '--quiz' || arg === '--study' || arg === '--counts') {
+      opts.mode = arg;
     } else if (arg === '--markdown') {
       opts.markdown = true;
     }
@@ -58,146 +58,32 @@ function readOrEmpty(filePath) {
   }
 }
 
-function termKey(term) {
-  return term.replace(/\*\*/g, '').trim().toLowerCase();
-}
-
-function splitCells(line) {
-  return line
-    .trim()
-    .replace(/^\||\|$/g, '')
-    .split('|')
-    .map((c) => c.trim());
-}
-
-export function parseLedger(markdown) {
-  const lines = markdown.split('\n').filter((line) => line.trim().startsWith('|'));
-  const header = lines.findIndex((line) => /Official Domain Term/i.test(line));
-  if (header === -1) return [];
-
-  const names = splitCells(lines[header] || '').map((n) => n.toLowerCase());
-  const col = (prefix) => names.findIndex((n) => n.startsWith(prefix));
-  const at = {
-    domain: col('domain'),
-    term: col('official'),
-    symptom: col('symptom'),
-    built: col('what we'),
-    keyword: col('next-time'),
-    anchor: col('code anchor'),
-    project: col('project'),
-  };
-
-  return lines
-    .slice(header + 1)
-    .map(splitCells)
-    .filter((row) => !row.every((cell) => /^:?-+:?$/.test(cell)))
-    .map((row) => {
-      const pick = (idx) => (idx === -1 ? '' : row[idx] || '');
-      return {
-        domain: pick(at.domain),
-        term: pick(at.term).replace(/\*\*/g, '').trim(),
-        symptom: pick(at.symptom).replace(/^"|"$/g, ''),
-        built: pick(at.built),
-        keyword: pick(at.keyword).replace(/^"|"$/g, ''),
-        anchor: pick(at.anchor).replace(/^`|`$/g, ''),
-        project: pick(at.project),
-      };
-    })
-    .filter((t) => t.term !== '' && !/^example$/i.test(t.domain) && !/^domain term$/i.test(t.term));
-}
-
-export function mergeLedgers(project, global) {
-  const held = new Set(project.map((t) => termKey(t.term)));
-  return [
-    ...project.map((t) => ({ ...t, scope: 'project' })),
-    ...global
-      .filter((t) => !held.has(termKey(t.term)))
-      .map((t) => ({ ...t, scope: 'global' })),
-  ];
-}
-
-export function parseReview(tsv) {
-  return tsv
-    .split('\n')
-    .map((line) => line.split('\t').map((f) => f.trim()))
-    .flatMap(([date, term, kind]) => {
-      if (date && term && REVIEW_KINDS.includes(kind) && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        return [{ date, term, kind }];
-      }
-      return [];
-    });
-}
-
-function eventsOf(term, events) {
-  const key = termKey(term);
-  return events.filter((e) => termKey(e.term) === key);
-}
-
-export function statusOf(term, events) {
-  const own = eventsOf(term, events);
-  const used = own.filter((e) => e.kind === 'used').length;
-  if (used >= 2) return 'settled';
-  return used > 0 || own.some((e) => e.kind.startsWith('quiz')) ? 'reviewing' : 'new';
-}
-
-export function isDue(term, events, today) {
-  const quizzes = eventsOf(term, events).filter((e) => e.kind.startsWith('quiz'));
-  const last = quizzes.at(-1);
-  if (!last) return true;
-  const box = quizzes.reduce(
-    (at, e) => (e.kind === 'quiz-pass' ? Math.min(at + 1, LEITNER_DAYS.length - 1) : 0),
-    -1
-  );
-  const days = LEITNER_DAYS[Math.max(box, 0)] ?? 1;
-  return Date.parse(today) - Date.parse(last.date) >= days * DAY_MS;
-}
-
 export function buildSnapshot({ cwd, home, today }) {
   const projectRoot = findProjectRoot(cwd);
   const projectPath = join(projectRoot, 'GLOSSARY.md');
-  const globalDir = join(home, '.claude', 'unblur');
+  const globalDir = process.env.UNBLUR_GLOBAL_DIR?.trim() || join(home, '.claude', 'unblur');
   const globalPath = join(globalDir, 'GLOSSARY.md');
   const reviewPath = join(globalDir, 'review.tsv');
 
-  const projectTerms = parseLedger(readOrEmpty(projectPath));
-  const globalTerms = parseLedger(readOrEmpty(globalPath));
-  const events = parseReview(readOrEmpty(reviewPath));
-  const merged = mergeLedgers(projectTerms, globalTerms);
-
-  const counts = { new: 0, reviewing: 0, settled: 0 };
-  const enriched = merged.map((t) => {
-    const status = statusOf(t.term, events);
-    counts[status] += 1;
-    const due = status !== 'settled' && isDue(t.term, events, today);
-    return { ...t, status, due };
-  });
-
-  const heldKeys = new Set(enriched.map((t) => termKey(t.term)));
-  const radarSeen = new Map();
-  for (const ev of events) {
-    if (ev.kind === 'radar' && !heldKeys.has(termKey(ev.term))) {
-      radarSeen.set(termKey(ev.term), { term: ev.term, date: ev.date });
-    }
-  }
-  const radar = [...radarSeen.values()];
-  const due = enriched.filter((t) => t.due);
-
+  const ledger = buildLedgerState(readOrEmpty(projectPath), readOrEmpty(globalPath), readOrEmpty(reviewPath), today);
   return {
-    today,
-    projectRoot,
-    hasProjectLedger: existsSync(projectPath),
-    hasGlobalLedger: existsSync(globalPath),
-    projectCount: projectTerms.length,
-    globalCount: globalTerms.length,
-    counts,
-    terms: enriched,
-    radar,
-    due,
+    today, ...ledger,
+    plan: studyPlan(ledger.terms, ledger.due, ledger.radar),
   };
 }
 
+export function renderStudy({ plan, terms }) {
+  const lines = plan.interests.map(i => {
+    const examples = terms.filter(t => termKey(t.domain) === termKey(i.domain)).slice(0, 2);
+    return `${i.domain} · ${i.saved} saved · ${i.reused} reused · ${examples.map(t => t.term).join(', ')}`;
+  });
+  if (!lines.length && terms.length) lines.push('Save two terms in one domain to see interest areas.');
+  if (plan.next) lines.push(`${plan.next.reason} · ${plan.next.task}`);
+  else lines.push(terms.length ? 'Nothing due.' : 'Run /glossary after building.');
+  return lines.join('\n');
+}
+
 export function renderMarkdown(snap) {
-  const mark = { new: '○', reviewing: '◐', settled: '●' };
   const lines = [
     `### Unblur Glossary`,
     `○ ${snap.counts.new} new · ◐ ${snap.counts.reviewing} reviewing · ● ${snap.counts.settled} settled (${snap.terms.length} total · ${snap.due.length} due · ${snap.radar.length} radar)`,
@@ -206,35 +92,37 @@ export function renderMarkdown(snap) {
   if (snap.terms.length === 0) {
     lines.push('No terms yet. Build normally, then run `/glossary` to save the terms this session named.');
   } else {
-    const groups = new Map();
-    for (const t of snap.terms) {
-      const d = t.domain || 'Other';
-      groups.set(d, [...(groups.get(d) || []), t]);
-    }
+    lines.push(renderStudy(snap), '');
+    const groups = groupByDomain(snap.terms.slice(0, 12));
+    if (snap.terms.length > 12) lines.push('Showing 12 of ' + snap.terms.length);
     for (const [domain, list] of groups) {
       lines.push(`**${domain}**`);
       for (const t of list) {
         const kw = t.keyword ? ` — \`${t.keyword}\`` : '';
-        lines.push(`- ${mark[t.status]} **${t.term}**${kw}`);
+        lines.push(`- ${MARK[t.status]} **${t.term}**${kw}`);
       }
       lines.push('');
     }
   }
   if (snap.radar.length > 0) {
     lines.push(`**Radar Backlog (${snap.radar.length})**`);
-    for (const r of snap.radar) {
+    for (const r of snap.radar.slice(0, 5)) {
       lines.push(`- ${r.term} (${r.date})`);
     }
     lines.push('');
   }
   if (snap.due.length > 0) {
-    lines.push(`**Due for Review (${snap.due.length})**: ${snap.due.slice(0, 12).map((t) => t.term).join(', ')} — run \`/unblur-quiz\`.`);
+    lines.push(`**Due for Review (${snap.due.length})**: ${snap.due.slice(0, 3).map((t) => t.term).join(', ')} — run \`/unblur-quiz\`.`);
   }
   return lines.join('\n').trim();
 }
 
 export function renderHtml(snap) {
-  const safeJson = JSON.stringify(snap).replace(/</g, '\\u003c');
+  // Keep a single copy of each card in the inline artifact.
+  const { terms, radar, counts, plan, projectCount, globalCount } = snap;
+  const indexes = new Map(terms.map((t, i) => [t.term, i]));
+  const due = snap.due.map(t => indexes.get(t.term));
+  const safeJson = JSON.stringify({ terms, radar, counts, plan, projectCount, globalCount, due }).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -477,14 +365,22 @@ export function renderHtml(snap) {
     color: var(--muted-foreground, #737373);
     min-height: 16px;
   }
+  .ub-root, button { overflow-wrap: anywhere; min-width: 0; }
+  .ub-study { border-inline-start: 3px solid var(--chart-2, #178565); }
+  .ub-area { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  button:focus-visible { outline: 2px solid var(--ring, #2563eb); outline-offset: 2px; }
 </style>
 </head>
 <body>
 <div class="ub-root" id="app"></div>
 <script>
 const DATA = ${safeJson};
-const MARK = { new: '○', reviewing: '◐', settled: '●' };
-const state = { tab: 'terms', query: '', selected: null, toast: '' };
+DATA.due = DATA.due.map(i => DATA.terms[i]);
+const MARK = ${JSON.stringify(MARK)};
+const termKey = ${termKey};
+const groupByDomain = ${groupByDomain};
+const filterTerms = ${filterTerms};
+const state = { tab: 'terms', limit: 40, query: '', selected: null, toast: '' };
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -522,18 +418,21 @@ function fallbackCopy(text, done) {
   ta.style.opacity = '0';
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand('copy'); } catch {}
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch {}
   document.body.removeChild(ta);
-  done();
+  if (copied) done();
+  else {
+    state.toast = 'Copy manually: ' + text;
+    render();
+  }
 }
 
-function filterTerms(terms, query) {
-  const words = query.toLowerCase().trim().split(/\\s+/).filter(Boolean);
-  if (words.length === 0) return terms;
-  return terms.filter((t) => {
-    const hay = (t.term + ' ' + t.domain + ' ' + t.symptom + ' ' + t.keyword).toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
+function more(items) {
+  return items.length > state.limit ? el('button', {
+    className: 'ub-btn',
+    onClick: () => { state.limit += 40; render(); }
+  }, 'Show more · ' + state.limit + ' of ' + items.length) : null;
 }
 
 function renderTermCard(term) {
@@ -546,6 +445,8 @@ function renderTermCard(term) {
       ),
       el('button', { className: 'ub-btn', onClick: () => { state.selected = null; render(); } }, 'Close')
     ),
+    term.uses ? el('div', { className: 'ub-stats' }, 'Used in ' + term.uses + ' prompts · last ' + term.lastUsed) : null,
+    term.lastQuiz ? el('div', { className: 'ub-stats' }, (term.missed ? 'Missed' : 'Passed') + ' · ' + term.lastQuiz) : null,
     term.symptom ? el('blockquote', { className: 'ub-quote' }, term.symptom) : null,
     term.built ? el('div', { className: 'ub-row' }, el('span', { className: 'ub-label' }, 'Built:'), term.built) : null,
     term.keyword ? el('div', { className: 'ub-row' }, el('span', { className: 'ub-label' }, 'Next time:'), el('code', { className: 'ub-code' }, term.keyword)) : null,
@@ -560,29 +461,40 @@ function renderTermCard(term) {
 function renderTermsTab() {
   const matches = filterTerms(DATA.terms, state.query);
   const open = state.selected ? DATA.terms.find((t) => t.term.toLowerCase() === state.selected.toLowerCase()) : null;
-  const groups = new Map();
-  for (const t of matches) {
-    const d = t.domain || 'Other';
-    if (!groups.has(d)) groups.set(d, []);
-    groups.get(d).push(t);
-  }
-
+  const groups = groupByDomain(matches.slice(0, state.limit));
   const children = [];
   if (DATA.terms.length > 0) {
     const input = el('input', {
       className: 'ub-search',
       type: 'search',
-      placeholder: 'Filter by term, domain, symptom, or keyword...',
+      'aria-label': 'Search vocabulary',
+      placeholder: 'Search terms, files, is:used or is:due',
       value: state.query,
       onInput: (ev) => {
         state.query = ev.target.value;
-        const pos = ev.target.selectionStart;
-        render();
-        const next = document.querySelector('.ub-search');
-        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
+        state.selected = null;
+        state.limit = 40;
+        // Preserve focus and IME composition by keeping the input mounted.
+        const parent = ev.target.parentNode;
+        const updated = renderTermsTab();
+        while (ev.target.nextSibling) ev.target.nextSibling.remove();
+        parent.append(...Array.from(updated.children).slice(1));
       }
     });
     children.push(input);
+    const filters = [['is:used', 'Used'], ['is:due', 'Due']];
+    children.push(el('div', { className: 'ub-actions' }, filters.map(([key, label]) => {
+      const active = state.query.split(' ').includes(key);
+      return el('button', { className: 'ub-btn' + (active ? ' primary' : ''),
+        'aria-pressed': String(active), onClick: () => {
+          const search = document.querySelector('.ub-search');
+          search.value = active ? state.query.split(' ').filter(w => w !== key).join(' ')
+            : (state.query + ' ' + key).trim();
+          search.dispatchEvent(new Event('input'));
+        }
+      }, label);
+    })));
+
   }
 
   if (open) children.push(renderTermCard(open));
@@ -597,7 +509,7 @@ function renderTermsTab() {
     children.push(el('div', { className: 'ub-empty' }, 'No term matches "' + state.query + '".'));
   } else {
     const groupNodes = [];
-    for (const [domain, list] of groups.entries()) {
+    for (const [domain, list] of groups) {
       groupNodes.push(
         el('div', null,
           el('h4', { className: 'ub-domain-title' }, domain + ' (' + list.length + ')'),
@@ -618,7 +530,7 @@ function renderTermsTab() {
         )
       );
     }
-    children.push(el('div', { className: 'ub-groups' }, groupNodes));
+    children.push(el('div', { className: 'ub-groups' }, groupNodes), more(matches));
   }
   return el('div', { className: 'ub-root' }, children);
 }
@@ -646,13 +558,13 @@ function renderRadarTab() {
     children.push(el('div', { className: 'ub-empty' }, 'Nothing waiting in Radar backlog.'));
   } else {
     children.push(el('div', { className: 'ub-term-grid' },
-      DATA.radar.map((r) =>
+      DATA.radar.slice(0, state.limit).map((r) =>
         el('button', {
           className: 'ub-chip' + (open && open.term === r.term ? ' selected' : ''),
           onClick: () => { state.selected = (open && open.term === r.term) ? null : r.term; render(); }
         }, r.term)
       )
-    ));
+    ), more(DATA.radar));
   }
   return el('div', { className: 'ub-root' }, children);
 }
@@ -679,6 +591,30 @@ function renderReviewTab() {
     )
   ];
 
+  const { interests, next } = DATA.plan;
+  if (interests.length) {
+    children.unshift(el('section', { className: 'ub-card' },
+      el('strong', null, 'Interest areas'),
+      interests.map(i => el('button', {
+        className: 'ub-btn ub-area',
+        onClick: () => { state.query = i.domain; state.selected = null; state.tab = 'terms'; render(); }
+      }, el('strong', null, i.domain), i.saved + ' saved · ' + i.reused + ' reused'))
+    ));
+  } else if (total) {
+    children.unshift(el('div', { className: 'ub-stats' }, 'Save two terms in one domain to see interest areas.'));
+  }
+  if (next) {
+    children.unshift(el('section', { className: 'ub-card ub-study' },
+      el('strong', null, 'Study next · ' + next.reason),
+      el('div', null, next.task),
+      el('div', { className: 'ub-actions' },
+        el('button', { className: 'ub-btn primary', onClick: () => copyText(next.task, 'question') }, 'Copy question'),
+        el('button', { className: 'ub-btn', onClick: () => {
+          state.tab = DATA.terms.some(t => t.term === next.term) ? 'terms' : 'radar';
+          state.selected = next.term; state.query = ''; render();
+        } }, 'View ' + next.term))
+    ));
+  }
   if (DATA.due.length === 0) {
     children.push(el('div', { className: 'ub-empty' }, 'Nothing due right now. Quizzed terms return after 1, 3, 7, 14, then 30 days.'));
   } else {
@@ -686,10 +622,10 @@ function renderReviewTab() {
       el('div', null,
         el('h4', { className: 'ub-domain-title' }, 'Due for Review (' + DATA.due.length + ')'),
         el('div', { className: 'ub-term-grid' },
-          DATA.due.map((t) =>
+          DATA.due.slice(0, state.limit).map((t) =>
             el('button', {
               className: 'ub-chip',
-              onClick: () => { state.tab = 'terms'; state.selected = t.term; render(); }
+              onClick: () => { state.tab = 'terms'; state.query = ''; state.selected = t.term; render(); }
             },
               el('span', { className: 'ub-dot-' + t.status }, MARK[t.status]),
               el('span', null, t.term)
@@ -699,6 +635,7 @@ function renderReviewTab() {
       )
     );
   }
+  children.push(more(DATA.due));
   return el('div', { className: 'ub-root' }, children);
 }
 
@@ -727,7 +664,8 @@ function render() {
       tabs.map(([id, label]) =>
         el('button', {
           className: 'ub-tab' + (state.tab === id ? ' active' : ''),
-          onClick: () => { state.tab = id; state.selected = null; render(); }
+          'aria-pressed': String(state.tab === id),
+          onClick: () => { state.limit = 40; state.tab = id; state.selected = null; render(); }
         }, label)
       )
     )
@@ -738,7 +676,7 @@ function render() {
   else root.appendChild(renderReviewTab());
 
   if (state.toast) {
-    root.appendChild(el('div', { className: 'ub-toast' }, state.toast));
+    root.appendChild(el('div', { role: 'status', className: 'ub-toast' }, state.toast));
   }
 }
 
@@ -753,6 +691,14 @@ function main() {
   const opts = parseArgs(process.argv.slice(2));
   const snap = buildSnapshot(opts);
 
+  if (opts.mode === '--quiz') {
+    const queue = snap.due.slice(0, 3).map(({ term, domain, symptom, built, anchor, project, scope }) =>
+      ({ term, domain, symptom, built, anchor, project, scope }));
+    console.log(JSON.stringify({ total: snap.terms.length, queue }));
+    return;
+  }
+  if (opts.mode === '--study') return console.log(renderStudy(snap));
+  if (opts.mode === '--counts') return console.log(`project ${snap.projectCount} · global ${snap.globalCount} · unique ${snap.terms.length} · due ${snap.due.length}`);
   if (opts.markdown || !opts.outDir) {
     process.stdout.write(renderMarkdown(snap) + '\n');
     return;

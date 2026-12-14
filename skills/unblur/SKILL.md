@@ -1,13 +1,10 @@
 ---
 name: unblur
-description: >-
-  Switches Unblur intensity (/unblur lite|full|deep|off) and gives code-anchored deep dives on a
-  domain term. Use for /unblur or when the user asks to "go deeper" on an unblurred term or radar
-  bottleneck.
+description: Switch /unblur lite|full|deep|off or go deeper on a domain term from a note, Radar or glossary.
 argument-hint: "[lite|full|deep|off]"
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Unblur — Levels & Deep Dive
@@ -31,7 +28,7 @@ Confirm the new level in one line and apply it from the next message.
 
 Only when the user explicitly asks about a term from an Unblurred note, a Radar, or `GLOSSARY.md`. Explain only. Do not edit files unless the user asks for a change.
 
-1. **Anchor in code.** Cite the file path and line range where the concept lives or where the bottleneck will appear.
+1. Cite a verified file and line range if available. Otherwise use the saved example and say the code is unavailable. Inspect only the matching row and relevant code.
 2. **Four bullets at most.**
    - **Failure mode prevented:** what breaks without it.
    - **Core invariant:** the rule or state transition that makes it work.

@@ -122,7 +122,7 @@ test('worker reads workspace + global ledgers, updates status bar, and dispatche
   const worker = await mountWorker(workerModule, { host })
   const state = await worker.request('unblur.getState')
   assert.equal(state.terms.length, 2)
-  assert.equal(state.due.length, 1)
+  assert.equal(state.dueCount, 1)
   assert.equal(state.radar.length, 1)
   assert.ok(host.callsOf('statusBar.update').length >= 1)
 
@@ -163,7 +163,7 @@ test('worker returns copyable fallback when no terminal is attached', async () =
         ],
         truncated: false,
       },
-      'agents.list': { agents: [] },
+      'agents.list': { agents: [{ terminalId: 'other-workspace', title: 'Other', agent: 'claude', state: 'waiting', stateStartedAt: 0 }] },
       'statusBar.update': { ok: true },
     },
   })
@@ -186,6 +186,7 @@ test('panel renders terms, opens detail card, switches tabs, and triggers action
     hasGlobalLedger: true,
     level: 'full',
     ...ledger,
+    dueCount: ledger.due.length,
     hasTerminalTarget: true,
     activeAgentTitle: 'Claude',
   }
@@ -226,10 +227,13 @@ test('panel renders terms, opens detail card, switches tabs, and triggers action
 
   // Switch to Review tab and press Quiz button
   await panel.select({ label: 'Unblur sections' }, 'review')
+  assert.ok(panel.find({ text: /First recall/ }))
+  await panel.press({ testId: 'study-next' })
   await panel.press({ testId: 'quiz-due' })
   assert.deepEqual(sentPrompts, [
     'Add 100ms coyote time',
     'go deeper on Catchlight',
+    'Explain how Veiling Glare works. Give one example.',
     '/unblur-quiz',
   ])
 

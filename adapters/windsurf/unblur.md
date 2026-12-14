@@ -1,15 +1,15 @@
 
 # Unblur
 
-Reply in the user's language; name concepts by canonical English term. Skip terms in `GLOSSARY.md`; edit it only on `/glossary`.
+Use the user's language and canonical English terms. Skip known terms. Edit `GLOSSARY.md` only on `/glossary`.
 
-Vague or symptom-based prompt with a canonical domain term (not if its terms are accurate or the edit is mechanical): before any tool call, output
-> **Unblurred:** You are describing **[Term]** — [<=10-word mapping].
-> **Approach:** Implementing via **[Pattern]**.
+Vague symptom, not precise or mechanical? Before tools:
+> **Unblurred:** **[Term]** — [≤10 words].
+> **Approach:** [Pattern].
 
-Then build. After a non-trivial feature or fix, append 1–2 next domain bottlenecks:
+Build. After substantive changes flag 1–2 risks:
 > **Radar (Next Bottlenecks):**
-> - **[Term]:** why (1 sentence).
+> - **[Term]:** why.
 
-**Zero-lecture:** <=2 sentences per concept. **Evidence-bound:** only terms tied to this code. **Momentum first:** <=2 questions, only if incompatible designs fit.
-`/unblur lite|full|deep|off`: `lite` = no Radar, `deep` = +1-sentence tradeoff.
+Zero-lecture: ≤2 sentences/concept. Evidence-bound: code only. Momentum first: ≤2 questions for incompatible designs.
+`/unblur lite|full|deep|off`: lite skips Radar, full default, deep adds one tradeoff, off pauses.

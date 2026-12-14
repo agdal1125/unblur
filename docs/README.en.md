@@ -19,7 +19,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/Works%20With-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/Rule%20Overhead-%3C210%20tokens-22c55e" />
+  <img alt="Rule Overhead: <150 tokens" src="https://img.shields.io/badge/Rule%20Overhead-%3C150%20tokens-22c55e" />
 </p>
 
 <p align="center">
@@ -203,6 +203,10 @@ The sample is small: 12 runs per side for the chart, 6 cases for SkillEvaluator,
 
 Pick your AI coding tool below. Full instructions for Windsurf, Cline, and GitHub Copilot live in [**INSTALL.md**](../INSTALL.md) and [**Agent Portability**](./agent-portability.md).
 
+### What to study next
+
+Open **Review** in `/unblur-panel` or run `/unblur-panel study`. A domain needs two saved terms. Up to three areas are ranked by distinct terms reused, then saved. Saved topics alone are tentative signals. Try comparing two related terms, or revisit a missed question when due. Outside Claude HUD, record one real use with `/glossary used <Term>`. Two uses settle a term. Ranking runs locally. Inline files contain glossary details.
+
 ### Orca (Sidebar Panel & Chat Inline Panel)
 Unblur works in Orca across any chat agent (Claude Code, Antigravity, Codex, Gemini):
 1. **Inline inside Orca chat:** Run `/unblur-panel` in Orca chat to render the interactive Terms, Radar, and Review panel directly inside the reply.
@@ -280,7 +284,7 @@ go deeper on Jump Buffering
 It anchors a tight breakdown straight to the relevant lines in your code—what breaks without it, the core rule, competing options, and exact search keywords.
 
 - **Dial detail up, down, or mute:** `/unblur lite` (Loop 1 only) · `/unblur full` (default) · `/unblur deep` (inline tradeoff cues) · `/unblur off` (pause for this session)
-- **Recall & quick reference:** `/unblur-quiz` (3 code-anchored recall questions from your `GLOSSARY.md`) · `/unblur-help` (commands & unlocked term count)
+- **Recall & quick reference:** `/unblur-quiz` (up to 3 code-anchored recall questions from your `GLOSSARY.md`) · `/unblur-help` (commands & unlocked term count)
 
 ### 4. HUD, Panel, and the Global Glossary (Claude Code & Orca)
 In Claude Code, a one-line band sits right above the prompt box; in Orca, install `adapters/orca` for a live sidebar panel and status bar beside Orca chat, or run `/unblur-panel` inside Orca chat to render the interactive panel inline.
@@ -289,7 +293,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 ```
 - **Save N new:** Appears when the last answer named terms you have not saved yet. Pressing it runs `/glossary`.
 - **Global glossary:** `/glossary` writes the project's `GLOSSARY.md` and also `~/.claude/unblur/GLOSSARY.md`. Terms from a session with no folder are kept, and other projects stop re-explaining them.
-- **`/unblur-panel`:** Opens a pane with your terms, the terms Radar flagged, review status, and token usage. Press a term to open its card, then put its prompt keyword into the prompt box from there.
+- **`/unblur-panel`:** Opens a pane with your terms, the terms Radar flagged, review status, and Claude HUD token estimates. Press a term to open its card, then put its prompt keyword into the prompt box from there.
 - **Adoption tracking:** Quiz results and each time you type a term in a prompt are appended to `~/.claude/unblur/review.tsv`. Terms move from ○ new to ◐ reviewing to ● settled.
 - **Token figures are estimates.** They approximate the rule block sent with every request, the Unblurred and Radar notes, and skill runs. The unit is input-token equivalents by price (cached input ×0.1, output ×5).
 
@@ -300,14 +304,14 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 You can't ask a tool to *"name the concept I don't know"* when you don't even realize there's a concept to name. So `unblur` splits the job cleanly:
 
 ```text
-Layer 1 · A Whisper in Your Ear (<210 tokens)
+Layer 1 · A Whisper in Your Ear (<150 tokens)
 └── rules/AGENTS.md (+ Gemini / Cursor / CLAUDE.md adapters)
     Always on, feather-light. Speaks up for 2–3 lines only when a prompt is blurry.
 
 Layer 2 · A Pocket Notebook (0 baseline tokens)
 ├── skills/unblur/SKILL.md       → Loop 3 cheat-sheet extraction, /unblur levels, & deep dives
 ├── skills/glossary/SKILL.md     → Dedicated /glossary command
-├── skills/unblur-quiz/SKILL.md  → 3-question recall quiz from your GLOSSARY.md
+├── skills/unblur-quiz/SKILL.md  → up to 3 recall questions from your GLOSSARY.md
 └── skills/unblur-help/SKILL.md  → Quick command cheat sheet & term count
 
 Claude Code only · HUD (0 model tokens)
@@ -325,7 +329,7 @@ Claude Code only · HUD (0 model tokens)
 
 ## Validation & Contributing
 
-Zero runtime dependencies. With Node.js 18+, verify manifests, the `<210`-token budget, adapter sync, relative links across all four READMEs, and `agy plugin validate --strict`:
+Zero runtime dependencies. With Node.js 18+, verify manifests, the `<150`-token budget, adapter sync, relative links across all four READMEs, and `agy plugin validate --strict`:
 
 ```bash
 node scripts/validate.mjs

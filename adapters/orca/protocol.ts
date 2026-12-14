@@ -1,41 +1,5 @@
-export type Level = 'lite' | 'full' | 'deep' | 'off'
-
-export type TermStatus = 'new' | 'reviewing' | 'settled'
-
-export type ReviewKind = 'quiz-pass' | 'quiz-fail' | 'used' | 'radar'
-
-export type Term = {
-  domain: string
-  term: string
-  symptom: string
-  built: string
-  keyword: string
-  anchor: string
-  project: string
-}
-
-export type EnrichedTerm = Term & {
-  scope: 'project' | 'global'
-  status: TermStatus
-  due: boolean
-}
-
-export type ReviewEvent = {
-  date: string
-  term: string
-  kind: ReviewKind
-}
-
-export type RadarItem = {
-  term: string
-  date: string
-}
-
-export type StatusCounts = {
-  new: number
-  reviewing: number
-  settled: number
-}
+import type { Level, StatusCounts, EnrichedTerm, RadarItem } from './core'
+export type { Level, StatusCounts, EnrichedTerm, RadarItem, Term, TermStatus, ReviewEvent, ReviewKind } from './core'
 
 export type ActiveAgent = {
   terminalId: string | null
@@ -56,7 +20,7 @@ export type UnblurSnapshot = {
   counts: StatusCounts
   terms: EnrichedTerm[]
   radar: RadarItem[]
-  due: EnrichedTerm[]
+  dueCount: number
   hasTerminalTarget: boolean
   activeAgentTitle: string | null
 }

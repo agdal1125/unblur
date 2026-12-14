@@ -2,91 +2,23 @@ import type {
   Level,
   Notes,
   ReviewEvent,
-  ReviewKind,
   Term,
   TermStatus,
   Usage,
 } from '../../types'
 
-export const LEVELS: readonly Level[] = ['lite', 'full', 'deep', 'off']
 export const NO_USAGE: Usage = { fixed: 0, notes: 0, skills: 0, session: 0 }
 
-const REVIEW_KINDS: readonly ReviewKind[] = [
-  'quiz-pass',
-  'quiz-fail',
-  'used',
-  'radar',
-]
-const LEITNER_DAYS = [1, 3, 7, 14, 30]
-const DAY_MS = 86_400_000
-const SKILL_COMMANDS = ['glossary', 'unblur-quiz', 'unblur-help', 'unblur']
+import { LEVELS, reviewTerms, reviewQueue, termKey, MARK, groupByDomain } from '../../../orca/core'
+export { LEVELS, parseLedger, parseReview, mergeLedgers, termKey, filterTerms, MARK,
+  reviewTerms, reviewQueue, studyPlan, knownContext } from '../../../orca/core'
+
+const SKILL_COMMANDS = ['glossary', 'unblur-quiz', 'unblur-help', 'unblur-panel', 'unblur']
 
 export const toLevel = (text: string | undefined): Level | null => {
   const word = (text ?? '').trim().toLowerCase()
 
   return LEVELS.find(level => level === word) ?? null
-}
-
-export const termKey = (term: string): string =>
-  term.replace(/\*\*/g, '').trim().toLowerCase()
-
-const cells = (line: string): string[] =>
-  line
-    .trim()
-    .replace(/^\||\|$/g, '')
-    .split('|')
-    .map(cell => cell.trim())
-
-/**
- * Reads the ledger's table by its header names, so the project ledger (six
- * columns) and the global one (a `Project` column more) parse alike.
- */
-export const parseLedger = (markdown: string): Term[] => {
-  const lines = markdown.split('\n').filter(line => line.trim().startsWith('|'))
-  const header = lines.findIndex(line => /Official Domain Term/i.test(line))
-
-  if (header === -1) {
-    return []
-  }
-
-  const names = cells(lines[header] ?? '').map(name => name.toLowerCase())
-  const column = (start: string) =>
-    names.findIndex(name => name.startsWith(start))
-  const at = {
-    domain: column('domain'),
-    term: column('official'),
-    symptom: column('symptom'),
-    built: column('what we'),
-    keyword: column('next-time'),
-    anchor: column('code anchor'),
-    project: column('project'),
-  }
-
-  return lines
-    .slice(header + 1)
-    .map(cells)
-    .filter(row => !row.every(cell => /^:?-+:?$/.test(cell)))
-    .map(row => {
-      const pick = (index: number) => (index === -1 ? '' : (row[index] ?? ''))
-
-      return {
-        domain: pick(at.domain),
-        term: pick(at.term).replace(/\*\*/g, '').trim(),
-        symptom: pick(at.symptom),
-        built: pick(at.built),
-        keyword: pick(at.keyword).replace(/^"|"$/g, ''),
-        anchor: pick(at.anchor),
-        project: pick(at.project),
-      }
-    })
-    .filter(term => term.term !== '')
-}
-
-/** The project's terms first, then the global ones it does not hold. */
-export const mergeLedgers = (project: Term[], global: Term[]): Term[] => {
-  const held = new Set(project.map(term => termKey(term.term)))
-
-  return [...project, ...global.filter(term => !held.has(termKey(term.term)))]
 }
 
 const boldSpans = (line: string): string[] =>
@@ -134,90 +66,32 @@ export const extractNotes = (answer: string): Notes => {
   return { unblurred: clean(unblurred), radar: clean(radar), chars }
 }
 
-export const parseReview = (tsv: string): ReviewEvent[] =>
-  tsv
-    .split('\n')
-    .map(line => line.split('\t').map(field => field.trim()))
-    .flatMap(([date, term, kind]) => {
-      const known = REVIEW_KINDS.find(one => one === kind)
-
-      return date && term && known && /^\d{4}-\d{2}-\d{2}$/.test(date)
-        ? [{ date, term, kind: known }]
-        : []
-    })
-
 export const reviewLine = (event: ReviewEvent): string =>
   `${event.date}\t${event.term}\t${event.kind}\n`
 
-const eventsOf = (term: string, events: ReviewEvent[]): ReviewEvent[] =>
-  events.filter(event => termKey(event.term) === termKey(term))
-
-export const statusOf = (term: string, events: ReviewEvent[]): TermStatus => {
-  const own = eventsOf(term, events)
-  const used = own.filter(event => event.kind === 'used').length
-
-  if (used >= 2) {
-    return 'settled'
-  }
-
-  return used > 0 || own.some(event => event.kind.startsWith('quiz'))
-    ? 'reviewing'
-    : 'new'
+export const statusOf = (name: string, events: ReviewEvent[]): TermStatus => {
+  const term = { term: name, domain: '', symptom: '', built: '', keyword: '', anchor: '', project: '' }
+  return reviewTerms([term], events, '9999-12-31')[0]?.status ?? 'new'
 }
 
-/**
- * A term never quizzed is due at once. A pass moves it one Leitner box up,
- * a fail back to the first; it is due again once that box's days have gone.
- */
-export const isDue = (
-  term: string,
-  events: ReviewEvent[],
-  today: string,
-): boolean => {
-  const quizzes = eventsOf(term, events).filter(event =>
-    event.kind.startsWith('quiz'),
-  )
-  const last = quizzes.at(-1)
-
-  if (last === undefined) {
-    return true
-  }
-
-  const box = quizzes.reduce(
-    (at, event) =>
-      event.kind === 'quiz-pass'
-        ? Math.min(at + 1, LEITNER_DAYS.length - 1)
-        : 0,
-    -1,
-  )
-  const days = LEITNER_DAYS[Math.max(box, 0)] ?? 1
-
-  return Date.parse(today) - Date.parse(last.date) >= days * DAY_MS
-}
-
-export const dueTerms = (
-  terms: Term[],
-  events: ReviewEvent[],
-  today: string,
-): Term[] =>
-  terms.filter(
-    term =>
-      statusOf(term.term, events) !== 'settled' &&
-      isDue(term.term, events, today),
-  )
+export const dueTerms = (terms: Term[], events: ReviewEvent[], today: string) =>
+  reviewQueue(reviewTerms(terms, events, today))
 
 /** The ledger terms a prompt spells out, whole words, any case. */
 export const termsUsedIn = (text: string, terms: Term[]): string[] => {
-  const lower = text.toLowerCase()
+  const lower = text.toLowerCase().replace(/\s+/g, ' ')
 
   return terms
     .map(term => term.term)
     .filter(term => {
-      const at = lower.indexOf(term.toLowerCase())
-      const before = lower[at - 1] ?? ' '
-      const after = lower[at + term.length] ?? ' '
-
-      return at !== -1 && !/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)
+      const name = term.toLowerCase()
+      if (!name) return false
+      for (let at = lower.indexOf(name); at >= 0; at = lower.indexOf(name, at + 1)) {
+        const before = lower[at - 1] ?? ' '
+        const after = lower[at + name.length] ?? ' '
+        if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true
+      }
+      return false
     })
 }
 
@@ -308,35 +182,6 @@ export const sharePercent = (usage: Usage): string =>
     ? '0%'
     : `${((unblurTokens(usage) / usage.session) * 100).toFixed(1)}%`
 
-export const MARK: Record<TermStatus, string> = {
-  new: '○',
-  reviewing: '◐',
-  settled: '●',
-}
-
-export const statusCounts = (
-  terms: Term[],
-  events: ReviewEvent[],
-): Record<TermStatus, number> => {
-  const counts = { new: 0, reviewing: 0, settled: 0 }
-
-  for (const term of terms) {
-    counts[statusOf(term.term, events)] += 1
-  }
-
-  return counts
-}
-
-export const filterTerms = (terms: Term[], query: string): Term[] => {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-
-  return terms.filter(term => {
-    const text = `${term.term} ${term.domain}`.toLowerCase()
-
-    return words.every(word => text.includes(word))
-  })
-}
-
 const SEARCH = 'https://www.google.com/search?q='
 
 /**
@@ -352,22 +197,15 @@ export const termOfLink = (href: string): string =>
 const inline = (text: string): string => text.replace(/[\[\]`*_]/g, '')
 
 /** The terms as a markdown list under their domains, each a link. */
-export const termList = (terms: Term[], events: ReviewEvent[]): string => {
-  const groups = new Map<string, Term[]>()
-
-  for (const term of terms) {
-    const domain = term.domain || 'Other'
-    groups.set(domain, [...(groups.get(domain) ?? []), term])
-  }
-
-  return [...groups]
+export const termList = (terms: (Term & { status?: TermStatus })[], events: ReviewEvent[]): string => {
+  return groupByDomain(terms)
     .map(
       ([domain, list]) =>
         `**${inline(domain)}**\n` +
         list
           .map(
             term =>
-              `- ${MARK[statusOf(term.term, events)]} [${inline(term.term)}](${linkOfTerm(term.term)})`,
+              `- ${MARK[term.status ?? statusOf(term.term, events)]} [${inline(term.term)}](${linkOfTerm(term.term)})`,
           )
           .join('\n'),
     )

@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/지원%20도구-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/상시%20부담-%3C210%20토큰-22c55e" />
+  <img alt="Rule Overhead: <150 tokens" src="https://img.shields.io/badge/상시%20부담-%3C150%20토큰-22c55e" />
 </p>
 
 <p align="center">
@@ -206,6 +206,14 @@ AI가 제대로 알아들으면 버그는 고쳐집니다. 그런데 내가 아�
 ```
 설치만 하면 세션이 시작될 때 자동으로 켜집니다. 훅을 쓸 수 없는 환경이라면 [`adapters/claude/CLAUDE.snippet.md`](./adapters/claude/CLAUDE.snippet.md)를 `CLAUDE.md`에 붙여 넣으세요.
 
+### 관심 분야와 다음 공부
+
+검색창에서 `is:used`로 직접 쓴 용어를, `is:due`로 복습할 용어를 찾을 수 있습니다. `/unblur-panel`에서 **Review**를 열거나 `/unblur-panel study`를 입력하세요. 같은 분야에 용어를 두 개 이상 저장하면 직접 사용한 용어 수, 저장한 용어 수 순으로 최대 세 분야를 보여줍니다. 저장만 한 주제는 관심사의 단서로만 봅니다.
+
+예를 들어 **Coyote Time**과 **Jump Buffering**을 저장했다면 발판을 벗어난 직후와 착지 직전 중 어느 순간에 어떤 기술이 필요한지 비교해 보세요. 틀린 문제가 복습할 때가 되면 그 문제를 먼저 추천합니다.
+
+Claude Code HUD는 직접 쓴 용어를 기록합니다. 자동 기록이 없는 환경에서는 실제로 사용한 뒤 `/glossary used <Term>`으로 한 번씩 표시하세요. 두 번 사용하면 복습 목록에서 빠집니다. 추천 계산은 로컬에서 이뤄지며, 인라인 패널 파일에는 용어장 내용이 담깁니다.
+
 ### Orca (사이드바 패널 & 채팅 인라인 패널)
 Orca에서는 두 가지 방식으로 패널을 띄울 수 있습니다(Claude Code, Antigravity, Codex, Gemini 등 어떤 에이전트 채팅에서든 동작합니다).
 1. **Orca 채팅 안에서 바로 열기 (`/unblur-panel`):** 사용 중인 에이전트에 `unblur`를 설치한 뒤 Orca 채팅에서 `/unblur-panel`을 실행하면, 대화 안에 인터랙티브 용어·Radar·복습 패널이 인라인으로 표시됩니다.
@@ -265,9 +273,9 @@ npx skills add agdal1125/unblur
 | `/unblur full` | 기본값입니다. 작업 전 안내와 작업 후 Radar를 모두 받습니다. |
 | `/unblur deep` | 기본값에 장단점 한 줄이 추가됩니다. |
 | `/unblur off` | 이번 세션 동안 끕니다. |
-| `/unblur-quiz` | 단어장에서 복습할 때가 된 용어 위주로 3문제를 내고, 결과를 복습 기록에 남깁니다. |
+| `/unblur-quiz` | 단어장에서 복습할 때가 된 용어 위주로 최대 3문제를 내고, 결과를 복습 기록에 남깁니다. |
 | `/unblur-help` | 명령어 요약과 저장된 용어 수를 보여줍니다. |
-| `/unblur-panel` | 용어, Radar가 예고한 용어, 복습 상태, 토큰 사용량을 패널로 엽니다(Claude Code 전용 창, Orca 채팅 인라인 패널, 기타 도구에서는 요약 출력). |
+| `/unblur-panel` | 용어, Radar가 예고한 용어, 복습 상태, Claude Code의 토큰 추정치을 패널로 엽니다(Claude Code 전용 창, Orca 채팅 인라인 패널, 기타 도구에서는 요약 출력). |
 
 ### 3. 단어장 `GLOSSARY.md`
 
@@ -287,7 +295,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 ```
 - **Save N new:** 방금 답변에서 짚어준 용어 중 아직 저장하지 않은 것이 있으면 나타납니다. 누르면 `/glossary`가 실행됩니다.
 - **전역 용어집:** `/glossary`는 프로젝트의 `GLOSSARY.md`와 함께 `~/.claude/unblur/GLOSSARY.md`에도 기록합니다. 폴더 없이 시작한 세션에서 배운 용어도 남고, 다른 프로젝트에서 같은 설명을 반복하지 않습니다.
-- **`/unblur-panel`:** 용어 목록, Radar가 예고한 용어, 복습 상태, 토큰 사용량을 패널로 엽니다. 용어를 누르면 상세 카드가 열리고, 거기서 프롬프트 키워드를 입력창에 바로 넣을 수 있습니다.
+- **`/unblur-panel`:** 용어 목록, Radar가 예고한 용어, 복습 상태, Claude Code의 토큰 추정치을 패널로 엽니다. 용어를 누르면 상세 카드가 열리고, 거기서 프롬프트 키워드를 입력창에 바로 넣을 수 있습니다.
 - **정착 추적:** 퀴즈 결과와 내가 프롬프트에 그 용어를 직접 쓴 횟수를 `~/.claude/unblur/review.tsv`에 쌓아, 용어를 ○ 새로 풀림 → ◐ 복습 중 → ● 정착으로 표시합니다.
 - **토큰 수치는 추정치입니다.** 매 요청에 실리는 규칙 블록, Unblurred/Radar 노트, 스킬 실행분을 어림한 값입니다. 단위는 요금 기준 입력 토큰 환산값입니다(캐시된 입력 ×0.1, 출력 ×5).
 
@@ -299,7 +307,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 
 | 층 | 파일 | 언제 읽히나 | 토큰 부담 |
 | :--- | :--- | :--- | :--- |
-| **1층: 상시 규칙** | `rules/AGENTS.md` (도구별 사본은 `adapters/`) | 매 세션 | 210 토큰 미만 |
+| **1층: 상시 규칙** | `rules/AGENTS.md` (도구별 사본은 `adapters/`) | 매 세션 | 150 토큰 미만 |
 | **2층: 스킬** | `skills/` 아래 5개 (`unblur`, `glossary`, `unblur-quiz`, `unblur-help`, `unblur-panel`) | 명령을 부를 때만 | 평소에는 한두 줄짜리 설명만 |
 | **HUD / 사이드바 패널** | `adapters/claude/hooks/hud/` (Claude Code), `adapters/orca/` (Orca) | 세션 내내, 내 컴퓨터에서 | 0 (모델을 부르지 않는 로컬 코드) |
 

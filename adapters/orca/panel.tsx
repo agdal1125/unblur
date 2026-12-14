@@ -31,13 +31,14 @@ import {
   type Tone,
 } from 'orca'
 
-import { MARK, filterTerms, groupByDomain, searchUrlForTerm, termKey } from './core'
+import { MARK, reviewQueue, studyPlan, filterTerms, groupByDomain, searchUrlForTerm, termKey } from './core'
 import type { ActionResult, EnrichedTerm, Level, UnblurSnapshot } from './protocol'
 
 const snapshot = atom<UnblurSnapshot | null>('unblur.snapshot', null)
 const loading = atom('unblur.loading', true)
 const error = atom<string | null>('unblur.error', null)
 const activeTab = atom<'terms' | 'radar' | 'review'>('unblur.tab', 'terms')
+const limit = atom('unblur.limit', 40)
 const query = atom('unblur.query', '')
 const selectedTerm = atom('unblur.selected', '')
 const feedback = atom<ActionResult | null>('unblur.feedback', null)
@@ -119,6 +120,10 @@ export function setup(ctx: PanelContext): void {
       set(error, null)
     }),
     on('workspace.changed', () => {
+      set(query, '')
+      set(selectedTerm, '')
+      set(feedback, null)
+      set(limit, 40)
       void loadState('unblur.refresh')
     })
   )
@@ -127,6 +132,8 @@ export function setup(ctx: PanelContext): void {
 
 function renderTermCard(term: EnrichedTerm) {
   const details: KeyValueItem[] = []
+  if (term.uses) details.push({ label: 'Used', value: term.uses + ' prompts · last ' + term.lastUsed })
+  if (term.lastQuiz) details.push({ label: 'Quiz', value: (term.missed ? 'Missed' : 'Passed') + ' · ' + term.lastQuiz })
   if (term.symptom) details.push({ label: 'Asked', value: `"${term.symptom}"` })
   if (term.built) details.push({ label: 'Built', value: term.built })
   if (term.keyword) details.push({ label: 'Next time', value: term.keyword, code: true })
@@ -158,9 +165,9 @@ function renderTermCard(term: EnrichedTerm) {
             key="go-deeper"
             variant="outline"
             size="sm"
-            onPress={() => void runPrompt(`go deeper on ${term.term}`, true)}
+            onPress={() => void runPrompt(`go deeper on ${term.term}`, false)}
           >
-            Go deeper
+            Draft deep dive
           </Button>
           <Button
             key="web-search"
@@ -221,8 +228,13 @@ export default function UnblurPanel() {
     return <EmptyState title="Unblur" description="No glossary data loaded yet." icon="book" />
   }
 
-  const filtered = filterTerms(data.terms, filter)
-  const groups = groupByDomain(filtered)
+  const filtered = tab === 'terms' ? filterTerms(data.terms, filter) : []
+  const visible = read(limit)
+  const groups = groupByDomain(filtered.slice(0, visible))
+  const due = tab === 'review' ? reviewQueue(data.terms) : []
+  const { interests, next } = tab === 'review'
+    ? studyPlan(data.terms, due, data.radar)
+    : { interests: [], next: null }
   const openTerm = picked
     ? data.terms.find((t) => termKey(t.term) === termKey(picked))
     : undefined
@@ -318,6 +330,7 @@ export default function UnblurPanel() {
         label="Unblur sections"
         value={tab}
         onChange={(next) => {
+          set(limit, 40)
           set(activeTab, next as 'terms' | 'radar' | 'review')
           set(selectedTerm, '')
         }}
@@ -329,13 +342,22 @@ export default function UnblurPanel() {
                 label="Filter terms"
                 labelHidden
                 type="search"
-                placeholder="Filter by term, domain, or keyword"
+                placeholder="Search terms, files, is:used or is:due"
                 value={filter}
-                onChange={(val) => set(query, val)}
+                onChange={(val) => {
+                  set(query, val)
+                  set(limit, 40)
+                  set(selectedTerm, '')
+                }}
               />
             )}
 
             {openTerm && renderTermCard(openTerm)}
+            {filtered.length > visible && (
+              <Button key="more-terms" size="sm" onPress={() => set(limit, visible + 40)}>
+                {`Show more · ${visible} of ${filtered.length}`}
+              </Button>
+            )}
 
             {data.terms.length === 0 ? (
               <EmptyState
@@ -388,6 +410,11 @@ export default function UnblurPanel() {
               Next bottlenecks Radar named that you have not unlocked in a glossary yet.
             </Text>
 
+            {data.radar.length > visible && (
+              <Button key="more-radar" size="sm" onPress={() => set(limit, visible + 40)}>
+                Show more Radar terms
+              </Button>
+            )}
             {openRadar && (
               <Card
                 title={openRadar.term}
@@ -399,9 +426,9 @@ export default function UnblurPanel() {
                     variant="solid"
                     tone="accent"
                     size="sm"
-                    onPress={() => void runPrompt(`go deeper on ${openRadar.term}`, true)}
+                    onPress={() => void runPrompt(`go deeper on ${openRadar.term}`, false)}
                   >
-                    Go deeper
+                    Draft deep dive
                   </Button>
                   <Button
                     key="radar-search"
@@ -432,7 +459,7 @@ export default function UnblurPanel() {
               />
             ) : (
               <List label="Radar backlog">
-                {data.radar.map((item) => (
+                {data.radar.slice(0, visible).map((item) => (
                   <ListItem
                     key={`radar-${item.term}`}
                     title={item.term}
@@ -449,8 +476,37 @@ export default function UnblurPanel() {
           </Stack>
         </Tab>
 
-        <Tab value="review" label={`Review ${data.due.length}`} icon="lightbulb">
+        <Tab value="review" label={`Review ${data.dueCount}`} icon="lightbulb">
           <Stack gap="sm">
+            {interests.length > 0 && (
+              <Stack gap="xs">
+                <Text weight="semibold">Interest areas</Text>
+                <List label="Interest areas">
+                  {interests.map(item => (
+                    <ListItem
+                      key={item.domain}
+                      title={item.domain}
+                      description={item.saved + ' saved · ' + item.reused + ' reused'}
+                      onPress={() => {
+                        set(query, item.domain)
+                        set(selectedTerm, '')
+                        set(activeTab, 'terms')
+                      }}
+                    />
+                  ))}
+                </List>
+              </Stack>
+            )}
+            {next && (
+              <Callout tone="neutral" title={'Study next · ' + next.reason}>
+                <Stack gap="xs">
+                  <Text size="sm">{next.task}</Text>
+                  <Button key="study-next" size="sm" onPress={() => void runPrompt(next.task, false)}>
+                    Draft question
+                  </Button>
+                </Stack>
+              </Callout>
+            )}
             <Progress
               label={`${data.counts.settled} of ${data.terms.length} settled (${settledPct}%)`}
               value={settledPct}
@@ -460,7 +516,7 @@ export default function UnblurPanel() {
               1, 3, 7, 14, then 30 days.
             </Text>
 
-            {data.due.length === 0 ? (
+            {due.length === 0 ? (
               <EmptyState
                 title="Nothing due"
                 description="All active terms are up to date."
@@ -476,16 +532,22 @@ export default function UnblurPanel() {
                   icon="lightbulb"
                   onPress={() => void runPrompt('/unblur-quiz', true)}
                 >
-                  {`Quiz me on ${Math.min(3, data.due.length)} of ${data.due.length} due`}
+                  {`Quiz me on ${Math.min(3, due.length)} of ${due.length} due`}
                 </Button>
+                {due.length > visible && (
+                  <Button key="more-due" size="sm" onPress={() => set(limit, visible + 40)}>
+                    Show more due terms
+                  </Button>
+                )}
                 <List label="Due terms">
-                  {data.due.map((term) => (
+                  {due.slice(0, visible).map((term) => (
                     <ListItem
                       key={`due-${term.term}`}
                       title={`${MARK[term.status]} ${term.term}`}
                       description={term.domain || undefined}
                       onPress={() => {
                         set(activeTab, 'terms')
+                        set(query, '')
                         set(selectedTerm, term.term)
                       }}
                     />

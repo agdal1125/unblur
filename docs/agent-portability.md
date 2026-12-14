@@ -19,3 +19,9 @@
 ## Adapter Invariants
 
 All 6 instruction adapters in `adapters/` are verified byte-for-byte identical (after stripping host YAML frontmatter) against [`rules/AGENTS.md`](../rules/AGENTS.md) on every CI run via `npm test` ([`scripts/validate.mjs`](../scripts/validate.mjs)).
+
+## Shared vocabulary and study plan
+
+`adapters/orca/core.ts` is the dependency-free source for ledger parsing, search, review ordering and study prompts. Claude imports it directly. For standalone Node 18 skill installs, regenerate the JavaScript copy with `node scripts/sync-core.mjs` on Node 22.13+ after changes. CI checks parity. Run `npm test` from a source checkout, plus `npm run test:hud` and `npm run test:orca` with the host CLIs installed.
+
+The rule budget uses a character/word estimate. Claude additionally injects at most 24 recent names within 320 characters including separators, preferring project terms. A long ledger can therefore contain known terms absent from the prompt. The complete ledger remains searchable on demand.

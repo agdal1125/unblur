@@ -42,7 +42,7 @@ An append-only log, one event per line, tab-separated: `YYYY-MM-DD`, the `Offici
 | Event | Written by | Meaning |
 | :--- | :--- | :--- |
 | `quiz-pass` / `quiz-fail` | `/unblur-quiz` | The user answered a question on the term right or wrong. |
-| `used` | Claude Code HUD | The user typed the term in a prompt. |
+| `used` | Claude Code HUD or explicit `/glossary used <Term>` elsewhere | The user typed the term in a prompt. |
 | `radar` | Claude Code HUD | Loop 2 named the term as a next bottleneck. |
 
 Only append lines. Never rewrite or reorder the file. Review scheduling and the term's status (new, reviewing, settled) are computed from this log, so nothing else stores them.

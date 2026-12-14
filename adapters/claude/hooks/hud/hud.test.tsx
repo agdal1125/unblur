@@ -193,6 +193,8 @@ test('radar, review and usage tabs each show their own state', async ($, on) => 
   expect(await ui.find({ type: 'Button', text: /Go deeper/ })).toBeDefined()
 
   await ui.press({ key: 'tab-review' })
+  expect(await ui.find({ type: 'Text', text: /First recall/ })).toBeDefined()
+  expect(await ui.find({ type: 'Button', text: /Draft question/ })).toBeDefined()
   await ui.press({ key: 'quiz' })
   expect(submitted).toEqual(['/unblur:unblur-quiz'])
 

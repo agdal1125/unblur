@@ -15,6 +15,14 @@ Or share with your team in version control by copying this repository into `.age
 
 ---
 
+## Studying from your glossary
+
+Open **Review** in `/unblur-panel` or ask `/unblur-panel study`. With the Claude HUD the command opens Review directly. Other agents can give a short recommendation in your language. Each area needs two distinct saved terms. Up to three areas appear, sorted by distinct terms used and then distinct terms saved. A saved topic alone is weak evidence. Counts cover the merged local ledgers, with the project row taking precedence.
+
+Search terms with `is:used` or `is:due`, optionally combined with a domain or filename. Use `/glossary used <Term>` once per actual reuse on hosts without Claude HUD tracking. Opening a card does not count. Two uses settle a term. The quiz takes up to three due items, prioritizing misses and then the oldest due quizzes. Suggested exercises can also compare two terms or explore a Radar item when nothing is due.
+
+The local helper requires Node 18+ and no dependencies. `node skills/unblur-panel/scripts/render-panel.mjs --study` previews advice. `--counts` and `--quiz` return compact inputs for skills. Panel data is computed locally. Inline HTML contains glossary details, so check it before sharing. The sidebar drafts questions in an agent terminal in the active workspace or offers text to copy. Only fixed slash commands can run immediately.
+
 ## Orca (Sidebar Panel & Chat Inline Panel)
 
 Unblur supports Orca in two complementary ways that work with any agent running in Orca chat (Claude Code, Antigravity, Codex, Gemini):

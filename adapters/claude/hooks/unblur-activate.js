@@ -12,40 +12,15 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const MAX_KNOWN_TERMS = 80;
-
-function termsIn(ledgerPath) {
-  let ledger;
+function ledger(file) {
   try {
-    ledger = fs.readFileSync(ledgerPath, 'utf8');
+    return fs.readFileSync(file, 'utf8');
   } catch {
-    return [];
+    return '';
   }
-  const terms = [];
-  for (const line of ledger.split('\n')) {
-    // Ledger rows are `| Domain | **Term** | ...`; header, divider and template rows have no bold term.
-    const m = line.match(/^\|[^|]*\|\s*\*\*([^*|]+)\*\*\s*\|/);
-    if (m) terms.push(m[1].trim());
-  }
-  return terms;
 }
 
-function knownTerms(projectDir) {
-  const seen = new Map();
-  const ledgers = [
-    path.join(os.homedir(), '.claude', 'unblur', 'GLOSSARY.md'),
-    path.join(projectDir, 'GLOSSARY.md'),
-  ];
-  for (const term of ledgers.flatMap(termsIn)) {
-    // Re-inserting moves a project term after the global ones, so the cap keeps it.
-    seen.delete(term.toLowerCase());
-    seen.set(term.toLowerCase(), term);
-  }
-  // shortcut: keeps only the newest 80 terms, raise the cap if ledgers outgrow it.
-  return [...seen.values()].slice(-MAX_KNOWN_TERMS);
-}
-
-function main() {
+async function main() {
   const level = (process.env.UNBLUR_LEVEL || '').trim().toLowerCase();
   if (level === 'off') return;
 
@@ -57,9 +32,14 @@ function main() {
   const parts = [];
   if (['lite', 'full', 'deep'].includes(level)) parts.push(`Active Unblur level: ${level}.`);
   parts.push(body);
-  const terms = knownTerms(process.env.CLAUDE_PROJECT_DIR || process.cwd());
-  if (terms.length > 0) {
-    parts.push(`Terms already in GLOSSARY.md or the global ledger (no need to read the files to check): ${terms.join(', ')}.`);
+  try {
+    const { knownContext, parseLedger } = await import('../../../skills/unblur-panel/scripts/core.mjs');
+    const project = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+    const global = path.join(os.homedir(), '.claude', 'unblur');
+    const names = knownContext(...[project, global].map(dir => parseLedger(ledger(path.join(dir, 'GLOSSARY.md')))));
+    if (names) parts.push(names);
+  } catch {
+    // A partial installation can still load the rule.
   }
 
   process.stdout.write(
@@ -72,8 +52,4 @@ function main() {
   );
 }
 
-try {
-  main();
-} catch {
-  // Fail open so hook issues never block a coding session.
-}
+main().catch(() => {});

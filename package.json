@@ -1,6 +1,6 @@
 {
   "name": "unblur",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turn vague AI prompts into real domain fluency — pick up the right vocabulary while you build, with zero lectures or slowdown.",
   "license": "MIT",
   "repository": {
@@ -22,8 +22,20 @@
     "orca",
     "developer-tools"
   ],
+  "files": [
+    ".agents/plugins",
+    ".claude-plugin",
+    "adapters",
+    "assets/logo.svg",
+    "rules",
+    "skills",
+    "!skills/*/evals/**",
+    "gemini-extension.json",
+    "plugin.json",
+    "INSTALL.md"
+  ],
   "scripts": {
-    "test": "node scripts/validate.mjs",
+    "test": "node --test scripts/ledger.test.mjs && node scripts/validate.mjs",
     "validate": "node scripts/validate.mjs",
     "test:hud": "claude plugin validate . && claude plugin test .",
     "test:orca": "orca plugin validate adapters/orca && orca plugin test adapters/orca && orca plugin check adapters/orca"

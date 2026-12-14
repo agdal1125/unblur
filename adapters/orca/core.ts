@@ -1,13 +1,45 @@
-import type {
-  EnrichedTerm,
-  Level,
-  RadarItem,
-  ReviewEvent,
-  ReviewKind,
-  StatusCounts,
-  Term,
-  TermStatus,
-} from './protocol'
+export type Level = 'lite' | 'full' | 'deep' | 'off'
+
+export type TermStatus = 'new' | 'reviewing' | 'settled'
+
+export type ReviewKind = 'quiz-pass' | 'quiz-fail' | 'used' | 'radar'
+
+export type Term = {
+  domain: string
+  term: string
+  symptom: string
+  built: string
+  keyword: string
+  anchor: string
+  project: string
+}
+
+export type EnrichedTerm = Term & {
+  scope: 'project' | 'global'
+  status: TermStatus
+  uses: number
+  lastUsed: string
+  lastQuiz: string
+  missed: boolean
+  due: boolean
+}
+
+export type ReviewEvent = {
+  date: string
+  term: string
+  kind: ReviewKind
+}
+
+export type RadarItem = {
+  term: string
+  date: string
+}
+
+export type StatusCounts = {
+  new: number
+  reviewing: number
+  settled: number
+}
 
 export const LEVELS: readonly Level[] = ['lite', 'full', 'deep', 'off']
 
@@ -31,22 +63,22 @@ export const toLevel = (value: unknown): Level => {
   return 'full'
 }
 
-export const termKey = (term: string): string => term.replace(/\*\*/g, '').trim().toLowerCase()
+export const termKey = (term: string): string => term.replace(/\*\*/g, '').trim().replace(/\s+/g, ' ').toLowerCase()
 
 const splitCells = (line: string): string[] =>
   line
     .trim()
     .replace(/^\||\|$/g, '')
-    .split('|')
-    .map((cell) => cell.trim())
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.replace(/\\\|/g, '|').trim())
 
 export const parseLedger = (markdown: string): Term[] => {
   const lines = markdown
     .replace(/^\uFEFF/, '')
     .replace(/\r\n/g, '\n')
     .split('\n')
-    .filter((line) => line.trim().startsWith('|'))
-  const header = lines.findIndex((line) => /Official Domain Term/i.test(line))
+
+  const header = lines.findIndex((line) => line.trim().startsWith('|') && /Official Domain Term/i.test(line))
   if (header === -1) return []
 
   const names = splitCells(lines[header] ?? '').map((name) => name.toLowerCase())
@@ -61,15 +93,17 @@ export const parseLedger = (markdown: string): Term[] => {
     project: col('project'),
   }
 
+  const end = lines.findIndex((line, i) => i > header && line.trim() !== '' && !line.trim().startsWith('|'))
+  const seen = new Set<string>()
   return lines
-    .slice(header + 1)
+    .slice(header + 1, end < 0 ? undefined : end)
     .map(splitCells)
-    .filter((row) => !row.every((cell) => /^:?-+:?$/.test(cell)))
+    .filter((row) => row.length >= 2 && !row.every((cell) => /^:?-+:?$/.test(cell)))
     .map((row) => {
       const pick = (index: number) => (index === -1 ? '' : (row[index] ?? ''))
       return {
-        domain: pick(at.domain),
-        term: pick(at.term).replace(/\*\*/g, '').trim(),
+        domain: pick(at.domain).replace(/\s+/g, ' '),
+        term: pick(at.term).replace(/\*\*/g, '').trim().replace(/\s+/g, ' '),
         symptom: pick(at.symptom).replace(/^"|"$/g, ''),
         built: pick(at.built),
         keyword: pick(at.keyword).replace(/^"|"$/g, ''),
@@ -77,7 +111,12 @@ export const parseLedger = (markdown: string): Term[] => {
         project: pick(at.project),
       }
     })
-    .filter((t) => t.term !== '' && !/^example$/i.test(t.domain) && !/^domain term$/i.test(t.term))
+    .filter((t) => {
+      const key = termKey(t.term)
+      if (!key || seen.has(key) || /^example$/i.test(t.domain) || key === 'official domain term') return false
+      seen.add(key)
+      return true
+    })
 }
 
 export const mergeLedgers = (
@@ -93,68 +132,120 @@ export const mergeLedgers = (
   ]
 }
 
+// Spend the context budget on recent project terms first, then global names.
+export const knownContext = (project: Term[], global: Term[]): string => {
+  const names: string[] = []
+  const seen = new Set<string>()
+  let remaining = 320
+  for (const rows of [project, global]) {
+    for (let i = rows.length - 1; i >= 0 && names.length < 24; i--) {
+      const name = rows[i]?.term ?? ''
+      const key = termKey(name)
+      if (!key || seen.has(key) || name.length > 64 || name.length + 2 > remaining) continue
+      seen.add(key)
+      remaining -= name.length + 2
+      names.push(name)
+    }
+  }
+  return names.length ? 'Known: ' + names.reverse().join(', ') + '.' : ''
+}
+
 export const parseReview = (tsv: string): ReviewEvent[] =>
   tsv
     .replace(/^\uFEFF/, '')
     .replace(/\r\n/g, '\n')
     .split('\n')
     .map((line) => line.split('\t').map((field) => field.trim()))
-    .flatMap(([date, term, kind]) => {
+    .flatMap(([date, term, kind, extra]) => {
       const known = REVIEW_KINDS.find((one) => one === kind)
-      return date && term && known && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      return extra === undefined && date && term && known && /^\d{4}-\d{2}-\d{2}$/.test(date)
+        && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().startsWith(date)
         ? [{ date, term, kind: known }]
         : []
     })
 
-const eventsOf = (term: string, events: ReviewEvent[]): ReviewEvent[] =>
-  events.filter((event) => termKey(event.term) === termKey(term))
-
-export const statusOf = (term: string, events: ReviewEvent[]): TermStatus => {
-  const own = eventsOf(term, events)
-  const used = own.filter((event) => event.kind === 'used').length
-  if (used >= 2) return 'settled'
-  return used > 0 || own.some((event) => event.kind.startsWith('quiz')) ? 'reviewing' : 'new'
+// Index once per snapshot. Same-day quiz attempts keep their log order.
+export const reviewTerms = <T extends Term>(terms: T[], events: ReviewEvent[], today: string) => {
+  const history = new Map<string, ReviewEvent[]>()
+  for (const event of events) {
+    if (event.kind === 'radar' || event.date > today) continue
+    const key = termKey(event.term)
+    const list = history.get(key) ?? []
+    list.push(event)
+    history.set(key, list)
+  }
+  return terms.map(term => {
+    const own = history.get(termKey(term.term)) ?? []
+    let uses = 0, box = -1
+    let lastUsed = '', lastQuiz = '', missed = false
+    for (const event of own.sort((a, b) => a.date.localeCompare(b.date))) {
+      if (event.kind === 'used') {
+        uses++
+        lastUsed = event.date
+      } else {
+        lastQuiz = event.date
+        missed = event.kind === 'quiz-fail'
+        box = missed ? 0 : Math.min(box + 1, LEITNER_DAYS.length - 1)
+      }
+    }
+    const status: TermStatus = uses >= 2 ? 'settled' : uses || lastQuiz ? 'reviewing' : 'new'
+    const due = status !== 'settled' && (!lastQuiz ||
+      Date.parse(today) - Date.parse(lastQuiz) >= (LEITNER_DAYS[box] ?? 1) * DAY_MS)
+    return { ...term, uses, lastUsed, lastQuiz, missed, status, due }
+  })
 }
 
-export const isDue = (term: string, events: ReviewEvent[], today: string): boolean => {
-  const quizzes = eventsOf(term, events).filter((event) => event.kind.startsWith('quiz'))
-  const last = quizzes.at(-1)
-  if (!last) return true
+type Reviewed = ReturnType<typeof reviewTerms>[number]
 
-  const box = quizzes.reduce(
-    (at, event) =>
-      event.kind === 'quiz-pass' ? Math.min(at + 1, LEITNER_DAYS.length - 1) : 0,
-    -1
-  )
-  const days = LEITNER_DAYS[Math.max(box, 0)] ?? 1
-  return Date.parse(today) - Date.parse(last.date) >= days * DAY_MS
+export const reviewQueue = <T extends Reviewed>(terms: T[]) =>
+  terms.filter(t => t.due).sort((a, b) =>
+    Number(b.missed) - Number(a.missed) ||
+    Number(!!b.lastQuiz) - Number(!!a.lastQuiz) ||
+    a.lastQuiz.localeCompare(b.lastQuiz))
+
+// Breadth of real use breaks the bias toward domains saved in bulk.
+export const studyPlan = (terms: Reviewed[], due: Reviewed[], radar: RadarItem[]) => {
+  const interests = groupByDomain(terms)
+    .filter(([domain, list]) => termKey(domain) !== 'other' && list.length >= 2)
+    .map(([domain, list]) => ({
+      domain, saved: list.length, reused: list.filter(t => t.uses > 0).length,
+    }))
+    .sort((a, b) => b.reused - a.reused || b.saved - a.saved)
+    .slice(0, 3)
+  const focus = interests[0]?.domain
+  const inFocus = (t: Reviewed) => !!focus && termKey(t.domain) === termKey(focus)
+  const first = due[0]
+  const target = first?.lastQuiz ? first : due.find(inFocus) ?? first
+  const peers = terms.filter(t => inFocus(t) && t.term !== target?.term && (t.due || t.status === 'settled'))
+  const pair = peers.find(t => t.uses) ?? peers[0]
+  const next = target
+    ? {
+        term: target.term,
+        reason: target.missed ? 'Missed last quiz' : target.lastQuiz ? 'Review due' : 'First recall',
+        task: pair && inFocus(target) && !target.missed
+          ? 'Compare ' + target.term + ' with ' + pair.term + '. When would you choose each?'
+          : 'Explain how ' + target.term + ' works' +
+            (target.anchor ? ' in ' + target.anchor : '') + '. Give one example.',
+      }
+    : radar[0] ? {
+        term: radar[0].term, reason: 'Radar · optional',
+        task: 'Where might ' + radar[0].term + ' matter in your project? Give a test case.',
+      } : pair?.status === 'settled' ? {
+        term: pair.term, reason: 'Extension · optional',
+        task: 'Design a small experiment to test the limits of ' + pair.term + '. What would you measure?',
+      } : null
+  return { interests, next }
 }
 
 export const buildLedgerState = (
-  projectMd: string,
-  globalMd: string,
-  reviewTsv: string,
-  today: string
-): {
-  projectCount: number
-  globalCount: number
-  counts: StatusCounts
-  terms: EnrichedTerm[]
-  radar: RadarItem[]
-  due: EnrichedTerm[]
-} => {
+  projectMd: string, globalMd: string, reviewTsv: string, today: string
+) => {
   const project = parseLedger(projectMd)
   const global = parseLedger(globalMd)
-  const events = parseReview(reviewTsv)
-  const merged = mergeLedgers(project, global)
-
+  const events = parseReview(reviewTsv).filter(e => e.date <= today)
+  const terms = reviewTerms(mergeLedgers(project, global), events, today)
   const counts: StatusCounts = { new: 0, reviewing: 0, settled: 0 }
-  const terms: EnrichedTerm[] = merged.map((term) => {
-    const status = statusOf(term.term, events)
-    counts[status] += 1
-    const due = status !== 'settled' && isDue(term.term, events, today)
-    return { ...term, status, due }
-  })
+  for (const term of terms) counts[term.status]++
 
   const held = new Set(terms.map((term) => termKey(term.term)))
   const radarSeen = new Map<string, RadarItem>()
@@ -170,23 +261,30 @@ export const buildLedgerState = (
     counts,
     terms,
     radar: [...radarSeen.values()],
-    due: terms.filter((term) => term.due),
+    due: reviewQueue(terms),
   }
 }
 
-export const filterTerms = (terms: EnrichedTerm[], query: string): EnrichedTerm[] => {
+export const filterTerms = <T extends Term & Partial<EnrichedTerm>>(terms: T[], query: string): T[] => {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return terms
   return terms.filter((term) => {
-    const text = `${term.term} ${term.domain} ${term.symptom} ${term.keyword}`.toLowerCase()
-    return words.every((word) => text.includes(word))
+    const text = `${term.term} ${term.domain} ${term.symptom} ${term.keyword} ${term.built} ${term.anchor} ${term.project} ${term.status ?? ''}`.toLowerCase()
+    return words.every(word => {
+      if (word === 'is:used') return !!term.uses
+      if (word === 'is:due') return !!term.due
+      return text.includes(word)
+    })
   })
 }
 
-export const groupByDomain = (terms: EnrichedTerm[]): Array<[string, EnrichedTerm[]]> => {
-  const groups = new Map<string, EnrichedTerm[]>()
+export const groupByDomain = <T extends Term>(terms: T[]): Array<[string, T[]]> => {
+  const groups = new Map<string, T[]>()
+  const labels = new Map<string, string>()
   for (const term of terms) {
-    const domain = term.domain || 'Other'
+    const key = termKey(term.domain || 'Other')
+    const domain = labels.get(key) ?? (term.domain || 'Other')
+    labels.set(key, domain)
     const list = groups.get(domain) ?? []
     list.push(term)
     groups.set(domain, list)

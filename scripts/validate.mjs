@@ -229,10 +229,10 @@ if (!existsSync(canonicalRulePath)) {
   const estTokensWord = Math.ceil(words * 1.33);
   const estTokens = Math.max(estTokensChar, estTokensWord);
 
-  if (bytes > 2500 || estTokens >= 210) {
+  if (bytes > 650 || estTokens >= 150) {
     fail(
       "Tier 1 Token Budget",
-      `rules/AGENTS.md exceeds budget (${estTokens} est. tokens, ${bytes} bytes; max <210 tokens and <=2500 bytes)`
+      `rules/AGENTS.md exceeds budget (${estTokens} est. tokens, ${bytes} bytes; max <150 tokens and <=650 bytes)`
     );
   } else {
     pass("Tier 1 Token Budget", `${estTokens} est. tokens (${words} words, ${bytes} bytes)`);
@@ -345,7 +345,7 @@ if (!existsSync(hookScriptPath)) {
       try {
         ledgerCtx = JSON.parse(runLedger.stdout).hookSpecificOutput.additionalContext;
       } catch {}
-      if (!ledgerCtx.endsWith("check): Veiling Glare, Coyote Time.")) {
+      if (!ledgerCtx.endsWith("Known: Veiling Glare, Coyote Time.")) {
         fail(
           "Claude SessionStart Hook",
           "Known terms from the global and project ledgers were not injected as exactly `Veiling Glare, Coyote Time`"
@@ -584,7 +584,9 @@ if (orcaMissing.length > 0) {
     if (orcaTest.status !== 0) {
       fail("Orca Plugin test", orcaTest.stderr || orcaTest.stdout || `Exited ${orcaTest.status}`);
     } else {
-      pass("Orca Plugin", "adapters/orca manifest valid and plugin tests passed");
+      const check = spawnSync(orcaBin, ["plugin", "check", orcaDir, "--json"], { encoding: "utf8" });
+      if (check.status !== 0) fail("Orca Plugin check", check.stderr || check.stdout || `Exited ${check.status}`);
+      else pass("Orca Plugin", "Manifest, tests and panel scenarios passed");
     }
   }
 }

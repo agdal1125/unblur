@@ -8,7 +8,6 @@ import {
   NO_USAGE,
   addUsage,
   compact,
-  dueTerms,
   extractNotes,
   isSkillTurn,
   mergeLedgers,
@@ -20,8 +19,7 @@ import {
   bar,
   filterTerms,
   linkOfTerm,
-  statusCounts,
-  statusOf,
+  reviewTerms, reviewQueue, studyPlan, knownContext,
   termCard,
   termList,
   termOfLink,
@@ -92,10 +90,9 @@ async function logEvents(
   }
 
   const path = `${globalDir()}/review.tsv`
-  await $.fs.write(
-    path,
-    (await readOr($, path)) + events.map(reviewLine).join(''),
-  )
+  const previous = await readOr($, path)
+  const separator = previous && !previous.endsWith('\n') ? '\n' : ''
+  await $.fs.write(path, previous + separator + events.map(reviewLine).join(''))
   await update($, ledger, held => ({
     ...held,
     events: [...held.events, ...events],
@@ -138,7 +135,7 @@ async function observePrompt(
 
   isSkill = isSkillTurn(undefined, text)
 
-  if (command === undefined && TYPED_ORIGINS.includes(origin)) {
+  if (!isSkill && TYPED_ORIGINS.includes(origin) && await read($, level) !== 'off') {
     const held = await read($, ledger)
     const date = await today($)
     await logEvents(
@@ -166,7 +163,7 @@ async function observeStep(
   await update($, usage, held => addUsage(held, counted))
   await update($, lifetime, held => addUsage(held, counted))
 
-  if (!isMain) {
+  if (!isMain || await read($, level) === 'off') {
     return
   }
 
@@ -206,11 +203,9 @@ export const register: Register = on => {
     await update($, lifetime, () => ({ ...NO_USAGE, ...(stored as object) }))
     const known = await loadLedger($)
     // The SessionStart hook also injects the names of the terms already known.
-    const names = mergeLedgers(known.project, known.global)
-      .slice(-80)
-      .map(term => term.term)
-      .join(', ')
+    const names = knownContext(known.project, known.global)
     ruleTokens += Math.ceil(names.length / 4)
+    if (fromEnv === 'off') ruleTokens = 0
     await $.command.register({
       name: 'unblur-panel',
       description: 'Open the Unblur glossary, radar, review and usage pane',
@@ -225,7 +220,8 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'unblur-panel' }, async $ => {
+  on('command.run', { command: 'unblur-panel' }, async ($, e) => {
+    if (e.args?.trim() === 'study') await update($, tab, () => 'review')
     await $.ui.open({ id: PANE, title: PANE_TITLE })
 
     return { text: 'Unblur glossary pane opened.' }
@@ -278,7 +274,7 @@ export const register: Register = on => {
     const terms = mergeLedgers(held.project, held.global)
     const fresh = await read($, pending)
     const spent = await read($, usage)
-    const due = dueTerms(terms, held.events, await today($)).length
+    const due = reviewTerms(terms, held.events, await today($)).filter(t => t.due).length
     const nextLevel = LEVELS[(LEVELS.indexOf(now) + 1) % LEVELS.length] ?? 'full'
 
     return (
@@ -322,10 +318,12 @@ export const register: Register = on => {
     const picked = await read($, selected)
     const filter = await read($, query)
     const held = await read($, ledger)
-    const terms = mergeLedgers(held.project, held.global)
+    const terms = reviewTerms(mergeLedgers(held.project, held.global), held.events, await today($))
     const backlog = radarBacklog(held.events, terms)
-    const due = dueTerms(terms, held.events, await today($))
-    const counts = statusCounts(terms, held.events)
+    const due = reviewQueue(terms)
+    const plan = studyPlan(terms, due, backlog.map(term => ({ term, date: '' })))
+    const counts = { new: 0, reviewing: 0, settled: 0 }
+    for (const term of terms) counts[term.status]++
     const tabLabel: Record<Tab, string> = {
       terms: `Terms ${terms.length}`,
       radar: `Radar ${backlog.length}`,
@@ -347,14 +345,14 @@ export const register: Register = on => {
 
     const termsTab = () => {
       const matches = filterTerms(terms, filter)
-      const open = terms.find(term => termKey(term.term) === termKey(picked))
+      const open = matches.find(term => termKey(term.term) === termKey(picked))
 
       return (
         <Box flexDirection="column" gap={1}>
-          {terms.length > 8 && (
+          {terms.length > 0 && (
             <Input
               key="filter"
-              placeholder="Filter by term or domain"
+              placeholder="Search terms, files, is:used or is:due"
               value={filter}
               onInput={value => update($, query, () => value)}
               onSubmit={value => update($, query, () => value)}
@@ -362,7 +360,9 @@ export const register: Register = on => {
           )}
           {open !== undefined && (
             <Box flexDirection="column" gap={1} paddingLeft={1}>
-              <Markdown text={termCard(open, statusOf(open.term, held.events))} />
+              <Markdown text={termCard(open, open.status)} />
+              {open.uses > 0 && <Text dimColor>Used in {open.uses} prompts · last {open.lastUsed}</Text>}
+              {open.lastQuiz && <Text dimColor>{open.missed ? 'Missed' : 'Passed'} · {open.lastQuiz}</Text>}
               <Box gap={1}>
                 <Button
                   key="use"
@@ -437,6 +437,16 @@ export const register: Register = on => {
 
     const reviewTab = () => (
       <Box flexDirection="column" gap={1}>
+        {plan.interests.map(item => (
+          <Text key={item.domain}>{item.domain} · {item.saved} saved · {item.reused} reused</Text>
+        ))}
+        {plan.next && (
+          <Box flexDirection="column">
+            <Text>{plan.next.reason} · {plan.next.task}</Text>
+            <Button key="draft-study" label="Draft question"
+              onPress={() => $.prompt.fill({ text: plan.next?.task ?? '' })} />
+          </Box>
+        )}
         <Text mono>{bar(counts.settled, terms.length)}</Text>
         <Text dimColor>
           {counts.settled} of {terms.length} settled: you typed them yourself

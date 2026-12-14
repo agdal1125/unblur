@@ -19,7 +19,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/対応ツール-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/常駐負荷-%3C210%20トークン-22c55e" />
+  <img alt="Rule Overhead: <150 tokens" src="https://img.shields.io/badge/常駐負荷-%3C150%20トークン-22c55e" />
 </p>
 
 <p align="center">
@@ -203,6 +203,10 @@ AI が正しく受け取れば、バグは直ります。けれど、自分の�
 
 お使いのAIツールに合わせて実行してください。Windsurf・Cline・GitHub Copilot を含む全ツールの手順は [**INSTALL.md**](../INSTALL.md) と [**対応ツール一覧**](./agent-portability.md) にまとめています。
 
+### 次に学ぶこと
+
+`/unblur-panel` の **Review** または `/unblur-panel study` で確認できます。用語を2件以上保存した分野から、自分で使った用語の種類数、次に保存数の順で最大3分野を表示します。復習期日が来た誤答を優先し、関連語の使い分けも提案します。Claude HUD の自動記録がない場合は、実際に使ったら `/glossary used <Term>` で記録できます。2回使うと復習対象から外れます。集計はローカルで行い、インラインファイルには用語集の内容が含まれます。
+
 ### Orca（サイドバーパネル＆チャット内インラインパネル）
 Orca ではどのエージェントのチャット（Claude Code・Antigravity・Codex・Gemini）でもパネルを表示できます。
 1. **Orca チャット内で開く:** チャットで `/unblur-panel` を実行すると、インタラクティブな用語・Radar・復習パネルが返信内にインライン表示されます。
@@ -300,7 +304,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 知らない言葉なのに「単語を教えてくれる機能を開いて」と自分から呼ぶのは無理があります。だから `unblur` は2層にしました。
 
 ```text
-1層目 · そっと耳打ちしてくれる相棒（210トークン未満）
+1層目 · そっと耳打ちしてくれる相棒（150トークン未満）
 └── rules/AGENTS.md（+ Gemini / Cursor / CLAUDE.md アダプター）
     普段は静かに待機し、表現がふわっとしている時だけ2〜3行で名前を教えてくれます。
 
@@ -325,7 +329,7 @@ Claude Code 専用 · HUD（モデルのトークンは 0）
 
 ## 検証とコントリビュート
 
-外部ライブラリは不要です。Node.js 18+ があれば、マニフェスト・`<210` トークン上限・アダプター同期・4言語ドキュメントのリンク・`agy plugin validate --strict` を一括チェックできます。
+外部ライブラリは不要です。Node.js 18+ があれば、マニフェスト・`<150` トークン上限・アダプター同期・4言語ドキュメントのリンク・`agy plugin validate --strict` を一括チェックできます。
 
 ```bash
 node scripts/validate.mjs

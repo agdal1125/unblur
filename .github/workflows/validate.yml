@@ -18,5 +18,8 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Check standalone skill sync
+        run: node scripts/sync-core.mjs --check
+
       - name: Run package validation suite
         run: npm test

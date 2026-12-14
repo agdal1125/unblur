@@ -3,8 +3,8 @@
   "execution": "trusted-worker",
   "id": "unblur",
   "name": "Unblur",
-  "version": "1.1.0",
-  "description": "Browse your domain vocabulary ledger, Radar bottlenecks, and spaced-repetition review queue right beside Orca chat.",
+  "version": "1.2.0",
+  "description": "Search saved terms, see what you reuse and choose a practice question in Review.",
   "author": {
     "name": "unblur contributors",
     "url": "https://github.com/agdal1125/unblur"

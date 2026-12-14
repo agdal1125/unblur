@@ -110,6 +110,7 @@ test('use is matched on whole words in any case', async () => {
     'Veiling Glare',
   ])
   expect(termsUsedIn('unveiling glares', terms)).toEqual([])
+  expect(termsUsedIn('unveiling glare, then veiling glare를 적용', terms)).toEqual(['Veiling Glare'])
 })
 
 test('radar backlog drops a term once a ledger holds it', async () => {

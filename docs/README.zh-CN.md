@@ -19,7 +19,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg" />
   <img alt="Works With: Antigravity | Claude Code | Gemini CLI | Cursor" src="https://img.shields.io/badge/支持工具-Antigravity%20%7C%20Claude%20Code%20%7C%20Gemini%20CLI%20%7C%20Cursor-0ea5e9" />
-  <img alt="Rule Overhead: <210 tokens" src="https://img.shields.io/badge/常驻开销-%3C210%20tokens-22c55e" />
+  <img alt="Rule Overhead: <150 tokens" src="https://img.shields.io/badge/常驻开销-%3C150%20tokens-22c55e" />
 </p>
 
 <p align="center">
@@ -203,6 +203,10 @@ AI 理解对了，bug 就修好了。可是你知道的东西和昨天一样多�
 
 按你顺手的 AI 工具选一行命令即可。Windsurf、Cline、GitHub Copilot 等完整适配说明请见 [**INSTALL.md**](../INSTALL.md) 和 [**工具适配矩阵**](./agent-portability.md)。
 
+### 接下来学什么
+
+打开 `/unblur-panel` 的 **Review**，或输入 `/unblur-panel study`。每个领域至少保存两个术语后，按亲自使用过的不同术语数、保存数依次排序，最多显示三个领域。优先复习已到期的错题，也可以比较相关术语的用法。没有 Claude HUD 自动记录时，每次实际使用后可用 `/glossary used <Term>` 记录一次。使用两次后移出复习队列。统计在本地完成，内联文件包含术语表内容。
+
 ### Orca（侧边栏面板 & 聊天内联面板）
 在 Orca 中，无论聊天窗口使用的是 Claude Code、Antigravity、Codex 还是 Gemini，都可以通过两种方式显示 Unblur 面板：
 1. **在 Orca 聊天中内联打开：** 在聊天里输入 `/unblur-panel`，即可直接在回复中渲染可交互的术语、Radar 与复习面板。
@@ -280,7 +284,7 @@ npx skills add agdal1125/unblur
 它会直接指着你项目里的具体代码行，把为什么会出问题、核心逻辑、替代方案以及该搜什么关键词讲得清清楚楚。
 
 - **随时调节提示强度或静音：** `/unblur lite`（只做动手前点名） · `/unblur full`（默认） · `/unblur deep`（顺带附一句方案权衡） · `/unblur off`（本次会话暂停）
-- **自测复习与命令速查：** `/unblur-quiz`（基于你的 `GLOSSARY.md` 出 3 道代码题） · `/unblur-help`（命令速查表与已解锁词数）
+- **自测复习与命令速查：** `/unblur-quiz`（基于你的 `GLOSSARY.md` 最多出 3 道代码题） · `/unblur-help`（命令速查表与已解锁词数）
 
 ### 4. HUD、面板与全局术语表 (Claude Code & Orca)
 在 Claude Code 中，输入框正上方会显示一行状态条；在 Orca 中，可通过 `adapters/orca` 添加常驻侧边栏面板与状态栏，或在 Orca 聊天中运行 `/unblur-panel` 直接内联显示可交互面板。
@@ -300,7 +304,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 你不可能在连“土狼时间”存在都不知道的时候，主动去点开一个“术语科普插件”。所以 `unblur` 把它拆成了轻轻的两层：
 
 ```text
-第一层 · 轻声提点的搭档（<210 tokens）
+第一层 · 轻声提点的搭档（<150 tokens）
 └── rules/AGENTS.md（以及 Gemini / Cursor / CLAUDE.md 适配）
     平时静静待命，只有听到模糊描述时才用 2–3 行点出真名。
 
@@ -325,7 +329,7 @@ unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] 
 
 ## 校验与参与贡献
 
-零第三方运行依赖。装有 Node.js 18+ 即可一键检查配置文件、`<210` token 预算、各平台规则同步、四国语言文档链接以及 `agy plugin validate --strict`：
+零第三方运行依赖。装有 Node.js 18+ 即可一键检查配置文件、`<150` token 预算、各平台规则同步、四国语言文档链接以及 `agy plugin validate --strict`：
 
 ```bash
 node scripts/validate.mjs
