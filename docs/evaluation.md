@@ -103,16 +103,41 @@ The shorter rule did what the longer rule did on every check. The cost differenc
 
 These runs used a logged-in CLI with `--setting-sources project,local` in place of a clean configuration directory and an API key, and they ran without the HUD module. That is why their cost per run differs from the earlier tables. Compare the two columns with each other, not with the runs above.
 
+### Fourth run, a term that is already saved
+
+Until 1.2.0, saving a term told the agent to skip it. On 2026-12-27 two build tasks were run with their term already in `GLOSSARY.md` and never used in a prompt, first on 1.2.0 and then with the `Recall` note, 3 runs per task.
+
+| Check | 1.2.0 | With `Recall` |
+| :--- | :---: | :---: |
+| Fixed the bug | 6/6 | 6/6 |
+| Named the term before any Radar block | 1/6 | 6/6 |
+| A note before coding | 0/6 | 6/6 |
+
+Four more cases ran only with `Recall`, 3 runs each. They check that it stays quiet.
+
+| Case | `Recall` | `Unblurred` |
+| :--- | :---: | :---: |
+| The saved term does not match the symptom | 0/3 | 3/3 |
+| The term was already used in two prompts | 0/3 | 0/3 |
+| The prompt already names the term | 0/3 | 0/3 |
+| One-line color change | 0/3 | 0/3 |
+
+In the third case the prompt says "delta time" and the ledger holds `Delta Time (델타 타임)`. The HUD logged the use in 3 of 3 runs.
+
+These runs used a logged-in CLI, as the third run did. The 1.2.0 runs also had 22 unrelated terms in the global ledger and ran without the HUD. The `Recall` runs had an empty global ledger and ran with it. The runs show that the note appears. They do not show that a reader learns the term.
+
+The `slime` check now also accepts a scale computed by whole-number division, such as `100 // img.width`. It had marked such correct fixes as failures, so earlier `slime` counts can only be too low.
+
 ### Run it again
 
-You need the `claude` CLI and an `ANTHROPIC_API_KEY`. The full set is 30 runs and costs about $2.50.
+You need the `claude` CLI and an `ANTHROPIC_API_KEY`. The full set is 48 runs and costs about $5.70.
 
 ```bash
 evals/always-on/run.sh        # 3 runs per side, prints the counts
-evals/always-on/run.sh 1      # 1 run per side, about $0.85
+evals/always-on/run.sh 1      # 1 run per side, about $1.90
 ```
 
-The measured rows are in [`evals/always-on/results/2026-12-08.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-08.json), [`evals/always-on/results/2026-12-10.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-10.json) and [`evals/always-on/results/2026-12-12.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-12.json).
+The measured rows are in [`evals/always-on/results/2026-12-08.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-08.json), [`evals/always-on/results/2026-12-10.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-10.json), [`evals/always-on/results/2026-12-12.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-12.json) and [`evals/always-on/results/2026-12-27.json`](https://github.com/agdal1125/unblur/blob/main/evals/always-on/results/2026-12-27.json).
 
 ## The on-demand skill
 

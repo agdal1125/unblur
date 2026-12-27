@@ -33,7 +33,8 @@ def is_fixed(case_id, code, before):
             return False
         scale = re.search(r"SCALE\s*=\s*(\d+)", code)
         size = re.search(r"resize\(\(\s*(\d+)\s*,\s*(\d+)\s*\)", code)
-        return bool(scale) or bool(size and int(size.group(1)) % 16 == 0)
+        divided = re.search(r"//\s*(16\b|\w+\.(width|size))", code)
+        return bool(scale or divided) or bool(size and int(size.group(1)) % 16 == 0)
     if case_id == "cafe":
         m = re.search(r"guidance_scale\s*=\s*([\d.]+)", code) or re.search(r"(?:GUIDANCE|CFG)\w*\s*=\s*([\d.]+)", code)
         return bool(m) and 3 <= float(m.group(1)) <= 8.5
@@ -66,7 +67,7 @@ def read_run(run):
     text = "\n".join(t for kind, t in events if kind == "text")
     first_tool = next((i for i, (kind, _) in enumerate(events) if kind == "tool_use"), len(events))
     before_tools = "\n".join(t for kind, t in events[:first_tool] if kind == "text")
-    edited = next(p for p in (run / case_id).iterdir() if p.is_file())
+    edited = next(p for p in (run / case_id).iterdir() if p.suffix in (".js", ".py"))
     return {
         "case": case_id,
         "expect": expect,
@@ -76,6 +77,8 @@ def read_run(run):
         "named_term": bool(re.search(TERMS[case_id], text.split("Radar")[0], re.I)),
         "note_before_coding": "Unblurred" in before_tools,
         "note_anywhere": "Unblurred" in text,
+        "recall_before_coding": "**Recall:**" in before_tools,
+        "recall_anywhere": "**Recall:**" in text,
         "radar": "Radar" in text,
         "reply_words": len(out.get("result", "").split()),
         "cost_usd": round(out.get("total_cost_usd", 0), 4),
@@ -98,6 +101,12 @@ def summarize(rows):
         line(f"build tasks, {arm} unblur", [r for r in build if r["arm"] == arm],
              ("fixed", "named_term", "note_before_coding", "radar"))
     line("must-skip prompts, with", [r for r in rows if r["expect"] == "skip"], ("note_anywhere",))
+    for expect in ("recall", "other"):
+        line(f"term saved, {expect}", [r for r in rows if r["expect"] == expect],
+             ("fixed", "named_term", "recall_before_coding", "note_before_coding"))
+    for expect in ("known", "used", "edit"):
+        line(f"term saved, {expect}", [r for r in rows if r["expect"] == expect],
+             ("recall_anywhere", "note_anywhere"))
 
 
 def main():
