@@ -19,7 +19,7 @@ import {
   bar,
   filterTerms,
   linkOfTerm,
-  reviewTerms, reviewQueue, studyPlan, knownContext,
+  reviewTerms, reviewQueue, studyPlan, knownContext, heldNames,
   termCard,
   termList,
   termOfLink,
@@ -52,11 +52,9 @@ const tab = atom({ plugin: 'unblur', key: 'tab' } as const, 'terms')
 const selected = atom({ plugin: 'unblur', key: 'selected' } as const, '')
 const query = atom({ plugin: 'unblur', key: 'query' } as const, '')
 
-let home = ''
+let globalDir = ''
 let ruleTokens = 0
 let isSkill = false
-
-const globalDir = () => `${home.replace(/[\\/]+$/, '')}/.claude/unblur`
 
 async function readOr($: EngineInterface, path: string): Promise<string> {
   return (await $.fs.exists(path)) ? await $.fs.read(path) : ''
@@ -69,12 +67,10 @@ async function today($: EngineInterface): Promise<string> {
 async function loadLedger($: EngineInterface): Promise<Ledger> {
   const next: Ledger = {
     project: parseLedger(await readOr($, PROJECT_LEDGER)),
-    global: parseLedger(await readOr($, `${globalDir()}/GLOSSARY.md`)),
-    events: parseReview(await readOr($, `${globalDir()}/review.tsv`)),
+    global: parseLedger(await readOr($, `${globalDir}/GLOSSARY.md`)),
+    events: parseReview(await readOr($, `${globalDir}/review.tsv`)),
   }
-  const held = new Set(
-    mergeLedgers(next.project, next.global).map(term => termKey(term.term)),
-  )
+  const held = heldNames([...next.project, ...next.global])
   await update($, ledger, () => next)
   await update($, pending, list => list.filter(term => !held.has(termKey(term))))
 
@@ -85,11 +81,11 @@ async function logEvents(
   $: EngineInterface,
   events: ReviewEvent[],
 ): Promise<void> {
-  if (events.length === 0 || home === '') {
+  if (events.length === 0 || globalDir === '') {
     return
   }
 
-  const path = `${globalDir()}/review.tsv`
+  const path = `${globalDir}/review.tsv`
   const previous = await readOr($, path)
   const separator = previous && !previous.endsWith('\n') ? '\n' : ''
   await $.fs.write(path, previous + separator + events.map(reviewLine).join(''))
@@ -169,9 +165,7 @@ async function observeStep(
 
   const notes = extractNotes(step.answer)
   const held = await read($, ledger)
-  const known = new Set(
-    mergeLedgers(held.project, held.global).map(term => termKey(term.term)),
-  )
+  const known = heldNames([...held.project, ...held.global])
   const isNew = (term: string) => !known.has(termKey(term))
   await update($, pending, list => [
     ...new Set([...list, ...notes.unblurred.filter(isNew)]),
@@ -193,7 +187,9 @@ async function observeStep(
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE')) ?? ''
+    const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE')) ?? ''
+    globalDir = (await $.env.get('UNBLUR_GLOBAL_DIR'))?.trim() ||
+      (home && `${home.replace(/[\\/]+$/, '')}/.claude/unblur`)
     const rule = await readOr($, `${$.plugin.root}/rules/AGENTS.md`)
     ruleTokens = Math.ceil(rule.replace(/^---[\s\S]*?---\s*/, '').length / 4)
 
@@ -202,8 +198,8 @@ export const register: Register = on => {
     const stored = await $.store.get(LIFETIME_KEY)
     await update($, lifetime, () => ({ ...NO_USAGE, ...(stored as object) }))
     const known = await loadLedger($)
-    // The SessionStart hook also injects the names of the terms already known.
-    const names = knownContext(known.project, known.global)
+    // The SessionStart hook also injects the names of the saved terms.
+    const names = knownContext(known.project, known.global, known.events, await today($))
     ruleTokens += Math.ceil(names.length / 4)
     if (fromEnv === 'off') ruleTokens = 0
     await $.command.register({

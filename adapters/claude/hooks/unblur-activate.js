@@ -2,8 +2,9 @@
 /**
  * Claude Code SessionStart hook for unblur.
  * Injects the Tier 1 rule body (rules/AGENTS.md) plus the term names already in the
- * project's GLOSSARY.md and the global ledger (~/.claude/unblur/GLOSSARY.md), so the
- * model never spends a tool call re-reading a ledger.
+ * project's GLOSSARY.md and the global ledger (~/.claude/unblur/GLOSSARY.md), split by
+ * the review log into known and learning, so the model never spends a tool call
+ * re-reading a ledger.
  * Fails open on any I/O error.
  */
 'use strict';
@@ -12,7 +13,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-function ledger(file) {
+function readOr(file) {
   try {
     return fs.readFileSync(file, 'utf8');
   } catch {
@@ -33,10 +34,14 @@ async function main() {
   if (['lite', 'full', 'deep'].includes(level)) parts.push(`Active Unblur level: ${level}.`);
   parts.push(body);
   try {
-    const { knownContext, parseLedger } = await import('../../../skills/unblur-panel/scripts/core.mjs');
+    const { knownContext, parseLedger, parseReview } = await import('../../../skills/unblur-panel/scripts/core.mjs');
     const project = process.env.CLAUDE_PROJECT_DIR || process.cwd();
-    const global = path.join(os.homedir(), '.claude', 'unblur');
-    const names = knownContext(...[project, global].map(dir => parseLedger(ledger(path.join(dir, 'GLOSSARY.md')))));
+    const global = (process.env.UNBLUR_GLOBAL_DIR || '').trim() || path.join(os.homedir(), '.claude', 'unblur');
+    const names = knownContext(
+      ...[project, global].map(dir => parseLedger(readOr(path.join(dir, 'GLOSSARY.md')))),
+      parseReview(readOr(path.join(global, 'review.tsv'))),
+      new Date().toISOString().slice(0, 10)
+    );
     if (names) parts.push(names);
   } catch {
     // A partial installation can still load the rule.

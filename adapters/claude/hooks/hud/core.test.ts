@@ -113,6 +113,61 @@ test('use is matched on whole words in any case', async () => {
   expect(termsUsedIn('unveiling glare, then veiling glare를 적용', terms)).toEqual(['Veiling Glare'])
 })
 
+test('a term saved with a second name is used under any of its names', async () => {
+  const rows = ['Blinding (맹검)', 'Typographic Ligature (fi/fl)', 'Head-of-Line (HoL) Blocking']
+  const terms = parseLedger(
+    GLOBAL + rows.map(name => `| D | **${name}** | s | b | k | | |\n`).join(''),
+  )
+  const used = (text: string) => termsUsedIn(text, terms)
+
+  expect(used('에이전트에 blinding을 적용해줘')).toEqual(['Blinding (맹검)'])
+  expect(used('맹검을 적용해줘')).toEqual(['Blinding (맹검)'])
+  expect(used('add Blinding (맹검)')).toEqual(['Blinding (맹검)'])
+  expect(used('turn off the typographic ligature')).toEqual(['Typographic Ligature (fi/fl)'])
+  expect(used('fix the wi-fi page')).toEqual([])
+  expect(used('avoid head-of-line blocking')).toEqual(['Head-of-Line (HoL) Blocking'])
+  expect(used('unblinding the data')).toEqual([])
+  expect(radarBacklog(parseReview('2026-12-09\tBlinding\tradar'), terms)).toEqual([])
+})
+
+test('a second name counts only when it is distinct on its own', async () => {
+  const rows = [
+    'Tunneling (Physics)',
+    'Hard Light / Lighting Ratio',
+    'Entity / Snapshot Interpolation',
+    'Physics Tunneling / Continuous Collision Detection (CCD)',
+    'Idempotency-Key',
+  ]
+  const terms = parseLedger(
+    GLOBAL + rows.map(name => `| D | **${name}** | s | b | k | | |\n`).join(''),
+  )
+  const used = (text: string) => termsUsedIn(text, terms)
+
+  expect(used('the physics feel off')).toEqual([])
+  expect(used('delete the entity')).toEqual([])
+  expect(used('use hard light here')).toEqual(['Hard Light / Lighting Ratio'])
+  expect(used('enable CCD')).toEqual(['Physics Tunneling / Continuous Collision Detection (CCD)'])
+  expect(used('send an idempotency key')).toEqual(['Idempotency-Key'])
+})
+
+test('a note keeps the words after a second name in the middle', async () => {
+  const [hol] = extractNotes('> **Unblurred:** **Head-of-Line (HoL) Blocking** — one stall blocks all.').unblurred
+  const held = parseLedger(GLOBAL + '| D | **Head-of-Line (HoL) Blocking** | s | b | k | | |\n')
+
+  expect(hol).toBe('Head-of-Line Blocking')
+  expect(radarBacklog([{ date: '2026-12-09', term: hol!, kind: 'radar' }], held)).toEqual([])
+})
+
+test('a Recall note costs tokens and names nothing new', async () => {
+  const recall = '> **Recall:** **Blinding** again. Next time say: "add blinding".\n> **Approach:** x'
+
+  expect(extractNotes(`${recall}\n\nBody.`)).toEqual({
+    unblurred: [],
+    radar: [],
+    chars: recall.length + 1,
+  })
+})
+
 test('radar backlog drops a term once a ledger holds it', async () => {
   const events = parseReview(
     '2026-12-09\tCatchlight\tradar\n2026-12-09\tVeiling Glare\tradar',

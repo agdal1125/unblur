@@ -300,6 +300,7 @@ if (!existsSync(hookScriptPath)) {
 } else {
   const defaultEnv = { ...process.env };
   delete defaultEnv.UNBLUR_LEVEL;
+  delete defaultEnv.UNBLUR_GLOBAL_DIR;
   const runDefault = spawnSync(process.execPath, [hookScriptPath], { encoding: "utf8", env: defaultEnv });
   const runOff = spawnSync(process.execPath, [hookScriptPath], {
     encoding: "utf8",
@@ -336,6 +337,10 @@ if (!existsSync(hookScriptPath)) {
 | Game Feel | **coyote time** | "dup" | dup | "dup" | | arcade |
 `
       );
+      writeFileSync(
+        resolve(ledgerDir, ".claude/unblur/review.tsv"),
+        "2026-12-01\tCoyote Time\tused\n2026-12-02\tCoyote Time\tused\n"
+      );
       const runLedger = spawnSync(process.execPath, [hookScriptPath], {
         encoding: "utf8",
         env: { ...defaultEnv, CLAUDE_PROJECT_DIR: ledgerDir, HOME: ledgerDir, USERPROFILE: ledgerDir },
@@ -345,13 +350,13 @@ if (!existsSync(hookScriptPath)) {
       try {
         ledgerCtx = JSON.parse(runLedger.stdout).hookSpecificOutput.additionalContext;
       } catch {}
-      if (!ledgerCtx.endsWith("Known: Veiling Glare, Coyote Time.")) {
+      if (!/\nKnown: Coyote Time\.\nLearning\b.*: Veiling Glare\.\n/.test(ledgerCtx) || !ledgerCtx.includes("**Recall:**")) {
         fail(
           "Claude SessionStart Hook",
-          "Known terms from the global and project ledgers were not injected as exactly `Veiling Glare, Coyote Time`"
+          "Expected the twice-used project term under Known, the unused global term under Learning, and the Recall format"
         );
       } else {
-        pass("Claude SessionStart Hook", "Valid SessionStart JSON + off silence + project and global known-term injection verified");
+        pass("Claude SessionStart Hook", "Valid SessionStart JSON + off silence + known and learning terms from both ledgers verified");
       }
     }
   }

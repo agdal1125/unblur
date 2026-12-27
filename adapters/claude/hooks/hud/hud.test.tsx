@@ -109,6 +109,27 @@ test('a term the ledger holds is not offered again, and its use is logged', asyn
   await ui.unmount()
 })
 
+test('a term saved with a localized name is held and used under either name', async ($, on) => {
+  const dir = '/elsewhere'
+  const { files } = world(
+    on,
+    { [`${dir}/GLOSSARY.md`]: LEDGER.replace('Veiling Glare', 'Veiling Glare (베일링 글레어)') },
+    { UNBLUR_GLOBAL_DIR: dir },
+  )
+  await $.session.start(start)
+  for await (const _ of $.turn.step(step)) {
+  }
+  await $.prompt.submit({ text: '베일링 글레어를 줄여줘' })
+
+  const ui = await $.ui.mount(BAND)
+  expect(await ui.find({ type: 'Button', text: /Save/ })).toBeUndefined()
+  expect(files[`${dir}/review.tsv`]).toBe(
+    '2026-12-09\tCatchlight\tradar\n2026-12-09\tVeiling Glare (베일링 글레어)\tused\n',
+  )
+  expect(files[REVIEW]).toBeUndefined()
+  await ui.unmount()
+})
+
 test('the band follows UNBLUR_LEVEL and hides on request', async ($, on) => {
   const { submitted } = world(on, {}, { UNBLUR_LEVEL: 'lite' })
   await $.session.start(start)

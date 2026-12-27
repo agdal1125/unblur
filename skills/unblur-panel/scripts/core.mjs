@@ -23,6 +23,30 @@ export const toLevel = (value         )        => {
 
 export const termKey = (term        )         => term.replace(/\*\*/g, '').trim().replace(/\s+/g, ' ').toLowerCase()
 
+// Whether part of a saved term names it alone: another script, several words or an
+// acronym. A plain word such as `(Physics)` turns up in prompts about anything.
+const isOwnName = (part        )          =>
+  /[^\x00-\x7f]/.test(part) ? part.length >= 2
+    : /\S[\s-]\S/.test(part) || (part.length >= 3 && /[A-Z].*[A-Z]/.test(part))
+
+/**
+ * Every name a saved term answers to: `Blinding (맹검)` is also `Blinding` and
+ * `맹검`, and `Hard Light / Lighting Ratio` is also each side of the slash.
+ */
+export const termNames = (term        )           => {
+  const second           = []
+  const bare = term.replace(/[(（]([^)）]*)[)）]/g, (_, inner        ) => {
+    second.push(inner, ...inner.split(/[/,、，]/))
+    return ' '
+  })
+  const parts = [...second, ...bare.split(/\s[/+]\s/)].map((part) => part.trim()).filter(isOwnName)
+  return [...new Set([term, bare, ...parts].map(termKey))].filter(Boolean)
+}
+
+/** Every name the saved terms answer to. */
+export const heldNames = (terms        )              =>
+  new Set(terms.flatMap((term) => termNames(term.term)))
+
 const splitCells = (line        )           =>
   line
     .trim()
@@ -90,8 +114,18 @@ export const mergeLedgers = (
   ]
 }
 
-// Spend the context budget on recent project terms first, then global names.
-export const knownContext = (project        , global        )         => {
+const RECALL =
+  'When a Learning term is what a vague prompt describes, name it in place of the Unblurred line, once per session:\n' +
+  '> **Recall:** **[Term]** again. Next time say: "[short prompt containing the exact term]".'
+
+/**
+ * What a session is told about the saved terms. Only a settled term is known:
+ * saving one the user has not typed yet must not make its name go silent.
+ * Spends the context budget on recent project terms first, then global names.
+ */
+export const knownContext = (
+  project        , global        , events               , today
+)         => {
   const names           = []
   const seen = new Set        ()
   let remaining = 320
@@ -105,7 +139,17 @@ export const knownContext = (project        , global        )         => {
       names.push(name)
     }
   }
-  return names.length ? 'Known: ' + names.reverse().join(', ') + '.' : ''
+  const settled = new Set(
+    reviewTerms(mergeLedgers(project, global), events, today)
+      .filter((term) => term.status === 'settled')
+      .map((term) => termKey(term.term)))
+  names.reverse()
+  const known = names.filter((name) => settled.has(termKey(name)))
+  const learning = names.filter((name) => !settled.has(termKey(name)))
+  return [
+    known.length ? 'Known: ' + known.join(', ') + '.' : '',
+    learning.length ? 'Learning (saved, not known yet): ' + learning.join(', ') + '.\n' + RECALL : '',
+  ].filter(Boolean).join('\n')
 }
 
 export const parseReview = (tsv        )                =>
@@ -133,7 +177,7 @@ export const reviewTerms =                 (terms     , events               , t
     history.set(key, list)
   }
   return terms.map(term => {
-    const own = history.get(termKey(term.term)) ?? []
+    const own = termNames(term.term).flatMap((name) => history.get(name) ?? [])
     let uses = 0, box = -1
     let lastUsed = '', lastQuiz = '', missed = false
     for (const event of own.sort((a, b) => a.date.localeCompare(b.date))) {
@@ -203,7 +247,7 @@ export const buildLedgerState = (
   const counts               = { new: 0, reviewing: 0, settled: 0 }
   for (const term of terms) counts[term.status]++
 
-  const held = new Set(terms.map((term) => termKey(term.term)))
+  const held = heldNames(terms)
   const radarSeen = new Map                   ()
   for (const event of events) {
     if (event.kind === 'radar' && !held.has(termKey(event.term))) {

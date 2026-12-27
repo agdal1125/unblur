@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 import {
-  buildLedgerState, filterTerms, knownContext, parseLedger, studyPlan,
+  buildLedgerState, filterTerms, knownContext, parseLedger, parseReview, studyPlan,
 } from '../skills/unblur-panel/scripts/core.mjs';
 import { renderHtml, renderMarkdown } from '../skills/unblur-panel/scripts/render-panel.mjs';
 
@@ -67,13 +67,62 @@ test('empty, sparse, optional radar and settled histories', () => {
   assert.equal(plan(state(row('A'), day + '\tA\tquiz-pass')).next, null);
 });
 
+test('a saved term stays out of Known until two prompts used it', () => {
+  const known = events => knownContext(parseLedger(header + row('Jump Buffer')),
+    parseLedger(header + row('Coyote Time (코요테 타임)')), parseReview(events), day);
+  const use = (term, date = day) => `${date}\t${term}\tused\n`;
+  const coyote = 'Coyote Time (코요테 타임)';
+
+  const saved = known('');
+  assert.doesNotMatch(saved, /^Known/m);
+  assert.match(saved, /^Learning\b.*: Coyote Time \(코요테 타임\), Jump Buffer\.$/m);
+  assert.match(saved, /> \*\*Recall:\*\* /);
+
+  assert.doesNotMatch(known(use(coyote) + `${day}\t${coyote}\tquiz-pass\n`), /^Known/m);
+  assert.doesNotMatch(known(use(coyote) + use(coyote, '2026-12-15')), /^Known/m);
+
+  const one = known(use(coyote) + use(coyote));
+  assert.match(one, /^Known: Coyote Time \(코요테 타임\)\.$/m);
+  assert.match(one, /^Learning\b.*: Jump Buffer\.$/m);
+
+  assert.equal(known((use(coyote) + use('Jump Buffer')).repeat(2)),
+    'Known: Coyote Time (코요테 타임), Jump Buffer.');
+  assert.equal(knownContext([], [], [], day), '');
+});
+
+test('history logged under a second name counts for the saved term', () => {
+  const s = state(row('Blinding (맹검)'), `${day}\tBlinding\tused\n${day}\t맹검\tused`);
+  assert.equal(s.terms[0].status, 'settled');
+});
+
+test('the hook reads the ledger and review log from UNBLUR_GLOBAL_DIR', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'unblur-hook-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'GLOSSARY.md'), header + row('Zebra Term') + row('Yak Term'));
+  writeFileSync(join(dir, 'review.tsv'), '2026-12-01\tYak Term\tused\n'.repeat(2));
+  const hook = fileURLToPath(new URL('../adapters/claude/hooks/unblur-activate.js', import.meta.url));
+  const out = execFileSync(process.execPath, [hook], {
+    encoding: 'utf8',
+    env: { ...process.env, UNBLUR_LEVEL: '', UNBLUR_GLOBAL_DIR: dir, CLAUDE_PROJECT_DIR: join(dir, 'none') },
+  });
+  const context = JSON.parse(out).hookSpecificOutput.additionalContext;
+  assert.match(context, /^Known: Yak Term\.$/m);
+  assert.match(context, /^Learning\b.*: Zebra Term\.$/m);
+});
+
+test('a term saved with a localized name leaves the radar list', () => {
+  const s = state(row('Blinding (맹검)'), `${day}\tBlinding\tradar\n${day}\t맹검\tradar\n${day}\tNext\tradar`);
+  assert.deepEqual(s.radar.map(t => t.term), ['Next']);
+});
+
 test('context and fallback stay bounded with 5,000 terms and 10,000 events', () => {
   const many = Array.from({ length: 5000 }, (_, i) => 'Term ' + i);
   const rows = many.map(t => row(t)).join('');
   const log = many.map(t => `${day}\t${t}\tused\n${day}\t${t}\tused`).join('\n');
   const s = state(rows, log);
   assert.equal(s.counts.settled, 5000);
-  const names = knownContext(parseLedger(header + row('Project') + row('x'.repeat(500))), s.terms);
+  const uses = parseReview(log + `\n${day}\tProject\tused`.repeat(2));
+  const names = knownContext(parseLedger(header + row('Project') + row('x'.repeat(500))), s.terms, uses, day);
   assert.ok(names.length <= 327);
   assert.ok(names.split(', ').length <= 24);
   assert.match(names, /Term 4999, Project\.$/);

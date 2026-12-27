@@ -9,9 +9,9 @@ import type {
 
 export const NO_USAGE: Usage = { fixed: 0, notes: 0, skills: 0, session: 0 }
 
-import { LEVELS, reviewTerms, reviewQueue, termKey, MARK, groupByDomain } from '../../../orca/core'
+import { LEVELS, reviewTerms, reviewQueue, termKey, termNames, heldNames, MARK, groupByDomain } from '../../../orca/core'
 export { LEVELS, parseLedger, parseReview, mergeLedgers, termKey, filterTerms, MARK,
-  reviewTerms, reviewQueue, studyPlan, knownContext } from '../../../orca/core'
+  reviewTerms, reviewQueue, studyPlan, knownContext, heldNames } from '../../../orca/core'
 
 const SKILL_COMMANDS = ['glossary', 'unblur-quiz', 'unblur-help', 'unblur-panel', 'unblur']
 
@@ -24,18 +24,21 @@ export const toLevel = (text: string | undefined): Level | null => {
 const boldSpans = (line: string): string[] =>
   [...line.matchAll(/\*\*([^*]+)\*\*/g)].map(match => match[1] ?? '')
 
+// Cuts at a second name, or lifts it out when the term goes on: `Head-of-Line (HoL) Blocking`.
 const canonical = (span: string): string =>
-  (span.split(/[(（]/)[0] ?? '').replace(/:$/, '').trim()
+  (span.replace(/\s*[(（][^)）]*[)）](?=\s+[A-Za-z])/g, '').split(/[(（]/)[0] ?? '')
+    .replace(/:$/, '')
+    .trim()
 
 /**
- * Finds the Unblurred and Radar blockquotes in an answer: the terms each
- * names, and how many of the answer's characters the notes take.
+ * Finds the Unblurred, Recall and Radar blockquotes in an answer: the terms
+ * they name for the first time, and how many of its characters they take.
  */
 export const extractNotes = (answer: string): Notes => {
   const unblurred: string[] = []
   const radar: string[] = []
   let chars = 0
-  let block: 'unblurred' | 'radar' | null = null
+  let block: 'unblurred' | 'recall' | 'radar' | null = null
 
   for (const line of answer.split('\n')) {
     if (!line.trimStart().startsWith('>')) {
@@ -46,6 +49,8 @@ export const extractNotes = (answer: string): Notes => {
     if (/\*\*Unblurred:?\*\*/i.test(line)) {
       block = 'unblurred'
       unblurred.push(...boldSpans(line).slice(1).map(canonical))
+    } else if (/\*\*Recall:?\*\*/i.test(line)) {
+      block = 'recall'
     } else if (/\*\*Radar[^*]*\*\*/i.test(line)) {
       block = 'radar'
     } else if (block === 'radar') {
@@ -77,27 +82,29 @@ export const statusOf = (name: string, events: ReviewEvent[]): TermStatus => {
 export const dueTerms = (terms: Term[], events: ReviewEvent[], today: string) =>
   reviewQueue(reviewTerms(terms, events, today))
 
-/** The ledger terms a prompt spells out, whole words, any case. */
-export const termsUsedIn = (text: string, terms: Term[]): string[] => {
-  const lower = text.toLowerCase().replace(/\s+/g, ' ')
+const plain = (text: string): string => text.toLowerCase().replace(/[\s-]+/g, ' ').trim()
 
-  return terms
-    .map(term => term.term)
-    .filter(term => {
-      const name = term.toLowerCase()
-      if (!name) return false
-      for (let at = lower.indexOf(name); at >= 0; at = lower.indexOf(name, at + 1)) {
-        const before = lower[at - 1] ?? ' '
-        const after = lower[at + name.length] ?? ' '
-        if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true
-      }
-      return false
-    })
+/** The ledger terms a prompt spells out by any of their names, whole words, any case. */
+export const termsUsedIn = (text: string, terms: Term[]): string[] => {
+  const lower = plain(text)
+
+  const isSpelled = (name: string): boolean => {
+    for (let at = lower.indexOf(name); at >= 0; at = lower.indexOf(name, at + 1)) {
+      const before = lower[at - 1] ?? ' '
+      const after = lower[at + name.length] ?? ' '
+      if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true
+    }
+    return false
+  }
+
+  return terms.map(term => term.term).filter(term =>
+    termNames(term).map(plain).filter(Boolean).some(isSpelled),
+  )
 }
 
 /** Radar terms no ledger holds yet, each once, oldest first. */
 export const radarBacklog = (events: ReviewEvent[], terms: Term[]): string[] => {
-  const held = new Set(terms.map(term => termKey(term.term)))
+  const held = heldNames(terms)
   const seen = new Map<string, string>()
 
   for (const event of events) {
