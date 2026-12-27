@@ -1,7 +1,7 @@
 # Domain Vocabulary Ledger
 
 > Managed on-demand by **Unblur** (`/glossary`).
-> Terms recorded below are treated as unlocked—future sessions will skip re-explaining them and focus Radar alerts on deeper bottlenecks.
+> Terms recorded below are unlocked. Type one in two prompts and Unblur treats it as known.
 
 - **Detected Domains:** `<Auto-populated on first /glossary run>`
 - **Last Updated:** `<YYYY-MM-DD>`

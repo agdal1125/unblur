@@ -12,7 +12,7 @@ Loop 3 upserts each new term into both. When the session has no durable project 
 ## Core Design Invariants
 
 1. **Zero Unprompted Writes**: Never create or modify `GLOSSARY.md` during Loop 1 or Loop 2. Write to it **only** during Loop 3 (`/glossary` or `extract terms`) unless the user explicitly asks for chat-only output.
-2. **Read-Only Mastery Filter**: Loops 1 & 2 scan the **Official Domain Term** column of each ledger that exists and treat those terms as already unlocked—avoiding repetitive explanations and steering Loop 2 Radar toward genuinely new bottlenecks.
+2. **Read-Only Mastery Filter**: Loops 1 & 2 read the **Official Domain Term** column of each ledger that exists. Saving a term does not make it known. A term is known once the review log holds two `used` events for it, and Loop 1 then skips it. Until then, Claude Code gets it as a learning term, and Loop 1 names it again in a one-line `Recall` note when a vague prompt describes it.
 3. **Idempotent Upsert (No Duplicates)**:
    - Match existing rows case-insensitively on `Official Domain Term` (ignoring bold `**...**` formatting).
    - If a term already exists, do not duplicate it; optionally append a new source file reference if the user applied it to a new subsystem.
@@ -42,7 +42,7 @@ An append-only log, one event per line, tab-separated: `YYYY-MM-DD`, the `Offici
 | Event | Written by | Meaning |
 | :--- | :--- | :--- |
 | `quiz-pass` / `quiz-fail` | `/unblur-quiz` | The user answered a question on the term right or wrong. |
-| `used` | Claude Code HUD or explicit `/glossary used <Term>` elsewhere | The user typed the term in a prompt. |
+| `used` | Claude Code HUD or explicit `/glossary used <Term>` elsewhere | The user typed the term in a prompt. For `Blinding (맹검)`, `Blinding` and `맹검` both count. |
 | `radar` | Claude Code HUD | Loop 2 named the term as a next bottleneck. |
 
 Only append lines. Never rewrite or reorder the file. Review scheduling and the term's status (new, reviewing, settled) are computed from this log, so nothing else stores them.

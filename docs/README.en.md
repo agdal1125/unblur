@@ -259,6 +259,7 @@ Once installed, **you don't need to change how you talk to your AI.**
 - **2–3 Line Heads-Up Before Coding:** Only when your prompt is vague or symptom-based, `unblur` puts the real name on it and **starts coding right away.** It only pauses with 1–2 quick multiple-choice options when two paths clash fundamentally (like *Hitscan* vs. *Projectile*).
 - **If the Reading Is Wrong:** Say the symptom again in one sentence, and `unblur` shows its new reading in the same form.
 - **Quick Radar After Big Changes:** After non-trivial features or bug fixes, it flags 1–2 real follow-up hurdles tied directly to the code you just wrote—one sentence each.
+- **A Reminder Until You Use It (Claude Code):** If your vague prompt describes a term you saved but have not typed in two prompts yet, a one-line `Recall` note names it again and shows a prompt to use next time.
 - **Zero Noise When You Know Your Stuff:** Already using the right term, or asking for a quick tweak? It stays completely quiet.
 
 ### 2. Turn Today's Session Into a Cheat Sheet (`/glossary`)
@@ -274,7 +275,7 @@ At the end of a feature or work session, run:
 | :--- | :--- | :--- | :--- |
 | "Jumping feels broken at edges" | 100ms post-ledge timer in `PlayerController.ts` | **Coyote Time** | `"Add 100ms coyote time to the jump controller"` |
 
-> **Zero Unwanted File Clutter:** During normal coding, `unblur` only *peeks* at `GLOSSARY.md` (if it exists) so it stops repeating terms you've already learned—it **never** creates or edits files until you ask for `/glossary`.
+> **Zero Unwanted File Clutter:** During normal coding, `unblur` only *peeks* at `GLOSSARY.md` (if it exists) so it stops repeating terms you've already used yourself—it **never** creates or edits files until you ask for `/glossary`.
 
 ### 3. Zoom In Only When Curious (`"go deeper"`) & Levels / Quiz
 By default, `unblur` obeys a strict **2-sentence cap** per concept. Whenever something catches your eye, just ask:
@@ -292,9 +293,9 @@ In Claude Code, a one-line band sits right above the prompt box; in Orca, instal
 unblur full · 12 terms · 3 due · ≈1.2k tok (0.8%)  [Save 2 new] [→ deep] [Glossary] [Hide]
 ```
 - **Save N new:** Appears when the last answer named terms you have not saved yet. Pressing it runs `/glossary`.
-- **Global glossary:** `/glossary` writes the project's `GLOSSARY.md` and also `~/.claude/unblur/GLOSSARY.md`. Terms from a session with no folder are kept, and other projects stop re-explaining them.
+- **Global glossary:** `/glossary` writes the project's `GLOSSARY.md` and also `~/.claude/unblur/GLOSSARY.md`. Terms from a session with no folder are kept, and they follow you to other projects.
 - **`/unblur-panel`:** Opens a pane with your terms, the terms Radar flagged, review status, and Claude HUD token estimates. Press a term to open its card, then put its prompt keyword into the prompt box from there.
-- **Adoption tracking:** Quiz results and each time you type a term in a prompt are appended to `~/.claude/unblur/review.tsv`. Terms move from ○ new to ◐ reviewing to ● settled.
+- **Adoption tracking:** Quiz results and each time you type a term in a prompt are appended to `~/.claude/unblur/review.tsv`. Terms move from ○ new to ◐ reviewing to ● settled. A term saved as `Blinding (맹검)` counts whether you type `blinding` or `맹검`.
 - **Token figures are estimates.** They approximate the rule block sent with every request, the Unblurred and Radar notes, and skill runs. The unit is input-token equivalents by price (cached input ×0.1, output ×5).
 
 ---
